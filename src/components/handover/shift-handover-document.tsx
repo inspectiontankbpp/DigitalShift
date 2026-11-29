@@ -362,28 +362,38 @@ export function ShiftHandoverDocument({ handover, activities = [] }: ShiftHandov
         <div className="font-bold text-xs bg-gray-200 border border-black p-1.5 border-b-0">
           Tangki Penerimaan
         </div>
-        <table className="w-full border-collapse border border-black text-xs">
+        <table className="w-full table-fixed border-collapse border border-black text-[9px]">
           <thead>
             <tr className="bg-gray-100 font-bold text-center">
-              <th className="border border-black p-1.5 w-12">No</th>
-              <th className="border border-black p-1.5 text-left">Produk</th>
-              <th className="border border-black p-1.5 w-16">Jumlah</th>
-              <th className="border border-black p-1.5 text-left">Keterangan</th>
+              <th className="border border-black p-1 w-8">No</th>
+              <th className="border border-black p-1 w-14">No. Roas</th>
+              <th className="border border-black p-1 w-12">Tangki RU</th>
+              <th className="border border-black p-1 text-left">Produk</th>
+              <th className="border border-black p-1 w-12">Jumlah</th>
+              <th className="border border-black p-1 w-10">Start</th>
+              <th className="border border-black p-1 w-11">Switch</th>
+              <th className="border border-black p-1 w-10">Stop</th>
+              <th className="border border-black p-1 text-left">Keterangan</th>
             </tr>
           </thead>
           <tbody>
             {receivingTanks.length > 0 ? (
               receivingTanks.map((tank, idx) => (
                 <tr key={idx}>
-                  <td className="border border-black p-1.5 text-center">{tank.noTangki}</td>
-                  <td className="border border-black p-1.5 font-medium">{tank.namaProduk}</td>
-                  <td className="border border-black p-1.5 text-center">{tank.estJumlahKL} KL</td>
-                  <td className="border border-black p-1.5">{tank.keterangan}</td>
+                  <td className="border border-black p-1 text-center">{tank.noTangki}</td>
+                  <td className="border border-black p-1 text-center">{tank.noRoas || "-"}</td>
+                  <td className="border border-black p-1 text-center">{tank.tangkiRu || "-"}</td>
+                  <td className="border border-black p-1 font-medium">{tank.namaProduk || "-"}</td>
+                  <td className="border border-black p-1 text-center">{tank.estJumlahKL ? `${tank.estJumlahKL} KL` : "-"}</td>
+                  <td className="border border-black p-1 text-center">{formatTimeDisplay(tank.start)}</td>
+                  <td className="border border-black p-1 text-center">{formatTimeDisplay(tank.switch)}</td>
+                  <td className="border border-black p-1 text-center">{formatTimeDisplay(tank.stop)}</td>
+                  <td className="border border-black p-1">{tank.keterangan || "-"}</td>
                 </tr>
               ))
             ) : (
               <tr>
-                <td colSpan={4} className="border border-black p-4 text-center text-gray-400 italic">
+                <td colSpan={9} className="border border-black p-4 text-center text-gray-400 italic">
                   Tidak ada data tangki penerimaan
                 </td>
               </tr>

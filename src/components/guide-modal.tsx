@@ -50,7 +50,7 @@ const operatorGuide: GuideContent = {
     {
       title: "Tambahkan tangki penerimaan",
       description:
-        "Gunakan bagian Tangki Penerimaan untuk mencatat nomor tangki, produk, estimasi jumlah, dan estimasi jam. Produk terisi otomatis dari master tangki.",
+        "Gunakan bagian Tangki Penerimaan untuk mencatat nomor tangki, No. Roas, Tangki RU, produk, estimasi jumlah, serta waktu start, switch, dan stop. Produk terisi otomatis dari master tangki.",
       icon: Fuel,
     },
     {

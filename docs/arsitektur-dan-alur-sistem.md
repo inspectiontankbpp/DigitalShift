@@ -142,6 +142,7 @@ Form client-side untuk membuat handover baru:
   - Bagian Mengetahui (jabatan dan nama Danru/SPV) diisi manual dan dapat diubah sesuai petugas yang hadir
   - Log kegiatan
 - Nomor tangki memakai dropdown dari `tank_products`; produk terisi otomatis.
+- Tangki penerimaan mencatat No. Roas, Tangki RU, serta waktu start, switch, dan stop.
 - Input jam memakai time picker native. Aktivitas dan level tangki baru otomatis terisi jam sekarang.
 - Sub-kegiatan disimpan dengan cara digabung ke `deskripsi` menggunakan pemisah `". "`.
 
@@ -432,6 +433,19 @@ Hanya supervisor yang dapat membaca audit trail.
       "namaProduk": "Pertadex",
       "estJumlahKL": "300",
       "estimasiJam": "20:00",
+      "keterangan": ""
+    }
+  ],
+  "receivingTanks": [
+    {
+      "noTangki": "5",
+      "noRoas": "Roas KPI 0288",
+      "tangkiRu": "RU-01",
+      "namaProduk": "Pertadex",
+      "estJumlahKL": "300",
+      "start": "20:00",
+      "switch": "21:00",
+      "stop": "22:00",
       "keterangan": ""
     }
   ],

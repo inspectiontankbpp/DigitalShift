@@ -84,9 +84,13 @@ export interface TransferRequest {
 export interface ReceivingTank {
   id?: string
   noTangki: string
+  noRoas: string
+  tangkiRu: string
   namaProduk: string
   estJumlahKL: string
-  estimasiJam: string
+  start: string
+  switch: string
+  stop: string
   keterangan: string
 }
 

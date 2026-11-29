@@ -588,17 +588,27 @@ export async function renderHandoverPdf(
 
   // Receiving tanks
   const receivingColumns: Column[] = [
-    { header: "No", width: 18, align: "center" },
-    { header: "Produk", width: 60, align: "left" },
-    { header: "Jumlah", width: 28, align: "center" },
-    { header: "Keterangan", width: CONTENT_WIDTH - 18 - 60 - 28, align: "left" },
+    { header: "No", width: 10, align: "center" },
+    { header: "No. Roas", width: 24, align: "center" },
+    { header: "Tangki RU", width: 20, align: "center" },
+    { header: "Produk", width: 40, align: "left" },
+    { header: "Jumlah", width: 18, align: "center" },
+    { header: "Start", width: 14, align: "center" },
+    { header: "Switch", width: 16, align: "center" },
+    { header: "Stop", width: 14, align: "center" },
+    { header: "Keterangan", width: 34, align: "left" },
   ]
   renderTable(
     receivingColumns,
     (op.receivingTanks || []).map((tank) => [
       tank.noTangki || "-",
+      tank.noRoas || "-",
+      tank.tangkiRu || "-",
       tank.namaProduk || "-",
-      `${tank.estJumlahKL ?? "-"} KL`,
+      tank.estJumlahKL ? `${tank.estJumlahKL} KL` : "-",
+      tank.start || "-",
+      tank.switch || "-",
+      tank.stop || "-",
       tank.keterangan || "-",
     ]),
     { title: "Tangki Penerimaan", emptyText: "Tidak ada data tangki penerimaan" }

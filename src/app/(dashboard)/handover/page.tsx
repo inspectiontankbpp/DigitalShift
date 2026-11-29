@@ -287,7 +287,7 @@ export default function HandoverFormPage() {
   }
 
   const addReceivingTank = () => {
-    setReceivingTanks([...receivingTanks, { noTangki: "", namaProduk: "", estJumlahKL: "", estimasiJam: "", keterangan: "" }])
+    setReceivingTanks([...receivingTanks, { noTangki: "", noRoas: "", tangkiRu: "", namaProduk: "", estJumlahKL: "", start: "", switch: "", stop: "", keterangan: "" }])
   }
 
   const updateReceivingTank = (idx: number, field: keyof ReceivingTank, value: string) => {
@@ -1033,13 +1033,17 @@ export default function HandoverFormPage() {
             </div>
 
             <div className="overflow-x-auto">
-              <table className="w-full text-xs border-collapse">
+              <table className="w-full min-w-[1050px] text-xs border-collapse">
                 <thead>
                   <tr className="bg-muted/50">
                     <th className="border px-2 py-1.5 text-left font-medium">No. Tangki</th>
+                    <th className="border px-2 py-1.5 text-left font-medium">No. Roas</th>
+                    <th className="border px-2 py-1.5 text-left font-medium">Tangki RU</th>
                     <th className="border px-2 py-1.5 text-left font-medium">Nama Produk</th>
                     <th className="border px-2 py-1.5 text-left font-medium">Est.Jumlah (KL)</th>
-                    <th className="border px-2 py-1.5 text-left font-medium">Estimasi (Jam)</th>
+                    <th className="border px-2 py-1.5 text-left font-medium">Start</th>
+                    <th className="border px-2 py-1.5 text-left font-medium">Switch</th>
+                    <th className="border px-2 py-1.5 text-left font-medium">Stop</th>
                     <th className="border px-2 py-1.5 text-left font-medium">Keterangan</th>
                     <th className="border px-1 py-1.5 w-8"></th>
                   </tr>
@@ -1065,19 +1069,41 @@ export default function HandoverFormPage() {
                           )}
                         </select>
                       </td>
+                      <td className="border px-1 py-1"><Input className="h-7 text-xs" value={tank.noRoas} onChange={(e) => updateReceivingTank(idx, "noRoas", e.target.value)} placeholder="No. Roas" /></td>
+                      <td className="border px-1 py-1"><Input className="h-7 text-xs" value={tank.tangkiRu} onChange={(e) => updateReceivingTank(idx, "tangkiRu", e.target.value)} placeholder="Tangki RU" /></td>
                       <td className="border px-1 py-1"><Input className="h-7 text-xs" value={tank.namaProduk} onChange={(e) => updateReceivingTank(idx, "namaProduk", e.target.value)} placeholder="Otomatis" /></td>
                       <td className="border px-1 py-1"><Input className="h-7 text-xs" value={tank.estJumlahKL} onChange={(e) => updateReceivingTank(idx, "estJumlahKL", e.target.value)} placeholder="300" /></td>
                       <td className="border px-1 py-1">
                         <Input
                           type="time"
                           step="60"
-                          aria-label="Estimasi jam tangki penerimaan"
+                          aria-label="Waktu start tangki penerimaan"
                           className="h-7 text-xs"
-                          value={tank.estimasiJam}
-                          onChange={(e) => updateReceivingTank(idx, "estimasiJam", e.target.value)}
+                          value={tank.start}
+                          onChange={(e) => updateReceivingTank(idx, "start", e.target.value)}
                         />
                       </td>
-                      <td className="border px-1 py-1"><Input className="h-7 text-xs" value={tank.keterangan} onChange={(e) => updateReceivingTank(idx, "keterangan", e.target.value)} placeholder="Roas KPI 0288" /></td>
+                      <td className="border px-1 py-1">
+                        <Input
+                          type="time"
+                          step="60"
+                          aria-label="Waktu switch tangki penerimaan"
+                          className="h-7 text-xs"
+                          value={tank.switch}
+                          onChange={(e) => updateReceivingTank(idx, "switch", e.target.value)}
+                        />
+                      </td>
+                      <td className="border px-1 py-1">
+                        <Input
+                          type="time"
+                          step="60"
+                          aria-label="Waktu stop tangki penerimaan"
+                          className="h-7 text-xs"
+                          value={tank.stop}
+                          onChange={(e) => updateReceivingTank(idx, "stop", e.target.value)}
+                        />
+                      </td>
+                      <td className="border px-1 py-1"><Input className="h-7 text-xs" value={tank.keterangan} onChange={(e) => updateReceivingTank(idx, "keterangan", e.target.value)} placeholder="Keterangan" /></td>
                       <td className="border px-1 py-1 text-center">
                         <Button type="button" variant="ghost" size="icon" className="h-6 w-6" onClick={() => removeReceivingTank(idx)}>
                           <Trash2 className="h-3 w-3 text-destructive" />
