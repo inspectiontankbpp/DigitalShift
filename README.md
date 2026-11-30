@@ -7,7 +7,7 @@ PWA internal untuk serah terima shift dan logbook operasional. Antarmuka menggun
 - Autentikasi Supabase dengan role `operator` dan `supervisor`.
 - Form handover dengan nomor unik `SH-YYYYMMDD-NNN`.
 - Status handover: `draft`, `submitted`, `approved`, `rejected`, dan `reopened`.
-- Data operasional: level tangki, QC, peralatan kritis, alat keselamatan, permintaan transfer, dan tim shift.
+- Data operasional: level tangki, QC, peralatan kritis, tangki penimbunan/penyaluran, alat keselamatan, permintaan transfer, dan tim shift.
 - Activity log per handover, termasuk sub-item aktivitas.
 - Approval dan reopen oleh supervisor.
 - Laporan dan ekspor CSV/PDF.
@@ -123,7 +123,7 @@ Data utama:
 - `shifts`: master nama shift.
 - `audit_trail`: audit perubahan handover yang ditulis oleh trigger database.
 
-Seluruh payload operasional (tangki, QC, peralatan kritis, alat keselamatan, transfer, tim) disimpan di `handovers.operational_data`. Tipe TypeScript-nya ada di `src/lib/handover-types.ts`.
+Seluruh payload operasional (level tangki, QC, peralatan kritis, tangki penimbunan/penyaluran, alat keselamatan, transfer, tim) disimpan di `handovers.operational_data`. Tipe TypeScript-nya ada di `src/lib/handover-types.ts`.
 
 Migrasi berada di `supabase/migrations/NN_*.sql` dan diterapkan manual secara berurutan. Jangan mengulang migrasi `01`–`09` setelah migrasi `10`: migrasi awal memakai RLS yang permissive, sedangkan `10_security_rls_audit_indexes.sql` adalah perbaikan keamanannya. Setelah membuat view baru di schema `public`, cabut privilege default dan berikan hanya privilege yang dibutuhkan.
 

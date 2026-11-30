@@ -57,6 +57,8 @@ export function ShiftHandoverDocument({ handover, activities = [] }: ShiftHandov
   const safetyTools = opData.safetyTools || []
   const transferRequests = opData.transferRequests || []
   const receivingTanks = opData.receivingTanks || []
+  const penimbunanTanks = opData.penimbunanTanks || []
+  const penyaluranTanks = opData.penyaluranTanks || []
   const teams = opData.teams || {
     yangMenyerahkan: { danru: handover.profiles?.full_name || "", anggota1: "", anggota2: "" },
     yangMenerima: { danru: "", anggota1: "", anggota2: "" },
@@ -395,6 +397,92 @@ export function ShiftHandoverDocument({ handover, activities = [] }: ShiftHandov
               <tr>
                 <td colSpan={9} className="border border-black p-4 text-center text-gray-400 italic">
                   Tidak ada data tangki penerimaan
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Tangki Penimbunan */}
+      <div className="mb-4 page-break-inside-avoid">
+        <div className="font-bold text-xs bg-gray-200 border border-black p-1.5 border-b-0">
+          Tangki Penimbunan
+        </div>
+        <table className="w-full table-fixed border-collapse border border-black text-[9px]">
+          <thead>
+            <tr className="bg-gray-100 font-bold text-center">
+              <th className="border border-black p-1 w-7">No</th>
+              <th className="border border-black p-1 w-14">No. Tangki</th>
+              <th className="border border-black p-1 text-left">Produk</th>
+              <th className="border border-black p-1 w-14">MOV-OUT</th>
+              <th className="border border-black p-1 w-14">MOV-IN</th>
+              <th className="border border-black p-1 w-20">VALVE MANUAL-OUT</th>
+              <th className="border border-black p-1 w-20">VALVE MANUAL-IN</th>
+              <th className="border border-black p-1 text-left">Keterangan</th>
+            </tr>
+          </thead>
+          <tbody>
+            {penimbunanTanks.length > 0 ? (
+              penimbunanTanks.map((tank, idx) => (
+                <tr key={idx}>
+                  <td className="border border-black p-1 text-center">{idx + 1}</td>
+                  <td className="border border-black p-1 text-center">{tank.noTangki || "-"}</td>
+                  <td className="border border-black p-1 font-medium">{tank.namaProduk || "-"}</td>
+                  <td className="border border-black p-1 text-center">{tank.movOut || "-"}</td>
+                  <td className="border border-black p-1 text-center">{tank.movIn || "-"}</td>
+                  <td className="border border-black p-1 text-center">{tank.valveManualOut || "-"}</td>
+                  <td className="border border-black p-1 text-center">{tank.valveManualIn || "-"}</td>
+                  <td className="border border-black p-1">{tank.keterangan || "-"}</td>
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td colSpan={8} className="border border-black p-4 text-center text-gray-400 italic">
+                  Tidak ada data tangki penimbunan
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Tangki Penyaluran */}
+      <div className="mb-4 page-break-inside-avoid">
+        <div className="font-bold text-xs bg-gray-200 border border-black p-1.5 border-b-0">
+          Tangki Penyaluran
+        </div>
+        <table className="w-full table-fixed border-collapse border border-black text-[9px]">
+          <thead>
+            <tr className="bg-gray-100 font-bold text-center">
+              <th className="border border-black p-1 w-7">No</th>
+              <th className="border border-black p-1 w-14">No. Tangki</th>
+              <th className="border border-black p-1 text-left">Produk</th>
+              <th className="border border-black p-1 w-14">MOV-OUT</th>
+              <th className="border border-black p-1 w-14">MOV-IN</th>
+              <th className="border border-black p-1 w-20">VALVE MANUAL-OUT</th>
+              <th className="border border-black p-1 w-20">VALVE MANUAL-IN</th>
+              <th className="border border-black p-1 text-left">Keterangan</th>
+            </tr>
+          </thead>
+          <tbody>
+            {penyaluranTanks.length > 0 ? (
+              penyaluranTanks.map((tank, idx) => (
+                <tr key={idx}>
+                  <td className="border border-black p-1 text-center">{idx + 1}</td>
+                  <td className="border border-black p-1 text-center">{tank.noTangki || "-"}</td>
+                  <td className="border border-black p-1 font-medium">{tank.namaProduk || "-"}</td>
+                  <td className="border border-black p-1 text-center">{tank.movOut || "-"}</td>
+                  <td className="border border-black p-1 text-center">{tank.movIn || "-"}</td>
+                  <td className="border border-black p-1 text-center">{tank.valveManualOut || "-"}</td>
+                  <td className="border border-black p-1 text-center">{tank.valveManualIn || "-"}</td>
+                  <td className="border border-black p-1">{tank.keterangan || "-"}</td>
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td colSpan={8} className="border border-black p-4 text-center text-gray-400 italic">
+                  Tidak ada data tangki penyaluran
                 </td>
               </tr>
             )}

@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useRef, type KeyboardEvent } from "react"
+import { useState, useEffect, useRef, type Dispatch, type KeyboardEvent, type SetStateAction } from "react"
 import { useParams, useRouter } from "next/navigation"
 import { createClient } from "@/lib/supabase/client"
 import { Card } from "@/components/ui/card"
@@ -17,6 +17,7 @@ import {
 import { Plus, Trash2, Save, Send, Loader2, ArrowLeft, CheckSquare, Layers, AlertCircle, Eye } from "lucide-react"
 import { ResponsiveScale } from "@/components/responsive-scale"
 import { ShiftHandoverDocument } from "@/components/handover/shift-handover-document"
+import { TankOperationTable } from "@/components/handover/tank-operation-table"
 import { getLocalDateKey } from "@/lib/format"
 import { useToast } from "@/contexts/toast-context"
 import { useUser } from "@/contexts/user-context"
@@ -34,6 +35,7 @@ import {
   SafetyTool,
   TransferRequest,
   ReceivingTank,
+  TankOperation,
   HandoverTeams,
   OperationalData
 } from "@/lib/handover-types"
@@ -80,6 +82,8 @@ export default function EditHandoverPage() {
   const [safetyTools, setSafetyTools] = useState<SafetyTool[]>(DEFAULT_SAFETY_TOOLS)
   const [transferRequests, setTransferRequests] = useState<TransferRequest[]>([])
   const [receivingTanks, setReceivingTanks] = useState<ReceivingTank[]>([])
+  const [penimbunanTanks, setPenimbunanTanks] = useState<TankOperation[]>([])
+  const [penyaluranTanks, setPenyaluranTanks] = useState<TankOperation[]>([])
   const [teams, setTeams] = useState<HandoverTeams>({
     yangMenyerahkan: { danru: "", anggota1: "", anggota2: "" },
     yangMenerima: { danru: "", anggota1: "", anggota2: "" },
@@ -175,6 +179,32 @@ export default function EditHandoverPage() {
             start: normalizeActivityTime(tank.start || "")?.slice(0, 5) ?? "",
             switch: normalizeActivityTime(tank.switch || "")?.slice(0, 5) ?? "",
             stop: normalizeActivityTime(tank.stop || "")?.slice(0, 5) ?? "",
+          }))
+        )
+      }
+      if (op.penimbunanTanks?.length) {
+        const products = (tankProductsData as TankProduct[] | null) ?? []
+        setPenimbunanTanks(
+          op.penimbunanTanks.map((tank) => ({
+            ...tank,
+            namaProduk: tank.namaProduk || getTankProduct(products, tank.noTangki),
+            movOut: tank.movOut || "",
+            movIn: tank.movIn || "",
+            valveManualOut: tank.valveManualOut || "",
+            valveManualIn: tank.valveManualIn || "",
+          }))
+        )
+      }
+      if (op.penyaluranTanks?.length) {
+        const products = (tankProductsData as TankProduct[] | null) ?? []
+        setPenyaluranTanks(
+          op.penyaluranTanks.map((tank) => ({
+            ...tank,
+            namaProduk: tank.namaProduk || getTankProduct(products, tank.noTangki),
+            movOut: tank.movOut || "",
+            movIn: tank.movIn || "",
+            valveManualOut: tank.valveManualOut || "",
+            valveManualIn: tank.valveManualIn || "",
           }))
         )
       }
@@ -284,6 +314,8 @@ export default function EditHandoverPage() {
         safetyTools,
         transferRequests,
         receivingTanks,
+        penimbunanTanks,
+        penyaluranTanks,
         teams,
       }
 
@@ -424,6 +456,41 @@ export default function EditHandoverPage() {
   }
   const removeReceivingTank = (idx: number) => setReceivingTanks(receivingTanks.filter((_, i) => i !== idx))
 
+  const addTankOperation = (setter: Dispatch<SetStateAction<TankOperation[]>>) => {
+    setter((prev) => [...prev, { noTangki: "", namaProduk: "", movOut: "", movIn: "", valveManualOut: "", valveManualIn: "", keterangan: "" }])
+  }
+
+  const updateTankOperation = (
+    setter: Dispatch<SetStateAction<TankOperation[]>>,
+    idx: number,
+    field: keyof TankOperation,
+    value: string
+  ) => {
+    setter((prev) => prev.map((tank, i) => (i === idx ? { ...tank, [field]: value } : tank)))
+  }
+
+  const updateTankOperationNumber = (
+    setter: Dispatch<SetStateAction<TankOperation[]>>,
+    idx: number,
+    value: string
+  ) => {
+    setter((prev) =>
+      prev.map((tank, i) =>
+        i === idx
+          ? {
+              ...tank,
+              noTangki: value,
+              namaProduk: value ? getTankProduct(tankProducts, value) || tank.namaProduk : "",
+            }
+          : tank
+      )
+    )
+  }
+
+  const removeTankOperation = (setter: Dispatch<SetStateAction<TankOperation[]>>, idx: number) => {
+    setter((prev) => prev.filter((_, i) => i !== idx))
+  }
+
   const addActivity = () => setActivities([...activities, { waktu: getCurrentTimeValue(), aktivitas: "", subs: [""] }])
   const removeActivity = (idx: number) => setActivities(activities.filter((_, i) => i !== idx))
   const updateActivity = (idx: number, field: keyof Activity, value: string) => {
@@ -480,6 +547,8 @@ export default function EditHandoverPage() {
       safetyTools,
       transferRequests,
       receivingTanks,
+      penimbunanTanks,
+      penyaluranTanks,
       teams,
     },
   }
@@ -785,6 +854,30 @@ export default function EditHandoverPage() {
               )
             })}
           </div>
+        </Card>
+
+        <Card className="p-6 space-y-4">
+          <h2 className="text-lg font-semibold flex items-center gap-2"><Layers className="h-5 w-5 text-primary" />Tangki Penimbunan</h2>
+          <TankOperationTable
+            tanks={penimbunanTanks}
+            tankProducts={tankProducts}
+            onAdd={() => addTankOperation(setPenimbunanTanks)}
+            onUpdate={(idx, field, value) => updateTankOperation(setPenimbunanTanks, idx, field, value)}
+            onUpdateNumber={(idx, value) => updateTankOperationNumber(setPenimbunanTanks, idx, value)}
+            onRemove={(idx) => removeTankOperation(setPenimbunanTanks, idx)}
+          />
+        </Card>
+
+        <Card className="p-6 space-y-4">
+          <h2 className="text-lg font-semibold flex items-center gap-2"><Layers className="h-5 w-5 text-primary" />Tangki Penyaluran</h2>
+          <TankOperationTable
+            tanks={penyaluranTanks}
+            tankProducts={tankProducts}
+            onAdd={() => addTankOperation(setPenyaluranTanks)}
+            onUpdate={(idx, field, value) => updateTankOperation(setPenyaluranTanks, idx, field, value)}
+            onUpdateNumber={(idx, value) => updateTankOperationNumber(setPenyaluranTanks, idx, value)}
+            onRemove={(idx) => removeTankOperation(setPenyaluranTanks, idx)}
+          />
         </Card>
 
         <Card className="p-6 space-y-4">

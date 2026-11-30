@@ -54,6 +54,12 @@ const operatorGuide: GuideContent = {
       icon: Fuel,
     },
     {
+      title: "Catat tangki penimbunan dan penyaluran",
+      description:
+        "Pilih nomor tangki agar produk terisi otomatis, lalu catat status MOV-OUT, MOV-IN, VALVE MANUAL-OUT, VALVE MANUAL-IN, dan keterangan untuk masing-masing tangki.",
+      icon: Fuel,
+    },
+    {
       title: "Simpan draft",
       description:
         "Gunakan Simpan Draft jika laporan belum selesai. Draft dapat dilanjutkan kapan saja sebelum dikirim.",
@@ -100,7 +106,7 @@ const supervisorGuide: GuideContent = {
     {
       title: "Review handover",
       description:
-        "Buka menu Approvals, periksa detail laporan termasuk jam shift manual dan tangki penerimaan, lalu pilih Setujui atau Tolak. Approval membuka izin submit untuk handover berikutnya.",
+        "Buka menu Approvals, periksa detail laporan termasuk jam shift manual, tangki penerimaan, serta tangki penimbunan dan penyaluran, lalu pilih Setujui atau Tolak. Approval membuka izin submit untuk handover berikutnya.",
       icon: CheckSquare,
     },
     {

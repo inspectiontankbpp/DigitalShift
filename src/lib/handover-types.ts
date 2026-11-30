@@ -94,6 +94,17 @@ export interface ReceivingTank {
   keterangan: string
 }
 
+export interface TankOperation {
+  id?: string
+  noTangki: string
+  namaProduk: string
+  movOut: string
+  movIn: string
+  valveManualOut: string
+  valveManualIn: string
+  keterangan: string
+}
+
 export const DEFAULT_MENGETAHUI_JABATAN = {
   danru: "Danru",
   spv: "Sr. Spv II Fuel & LPG RSD",
@@ -128,6 +139,8 @@ export interface OperationalData {
   safetyTools?: SafetyTool[]
   transferRequests?: TransferRequest[]
   receivingTanks?: ReceivingTank[]
+  penimbunanTanks?: TankOperation[]
+  penyaluranTanks?: TankOperation[]
   teams?: HandoverTeams
 }
 

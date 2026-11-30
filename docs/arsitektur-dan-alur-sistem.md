@@ -143,6 +143,7 @@ Form client-side untuk membuat handover baru:
   - Log kegiatan
 - Nomor tangki memakai dropdown dari `tank_products`; produk terisi otomatis.
 - Tangki penerimaan mencatat No. Roas, Tangki RU, serta waktu start, switch, dan stop.
+- Tangki penimbunan dan penyaluran mencatat No. Tangki, Produk, MOV-OUT, MOV-IN, VALVE MANUAL-OUT, VALVE MANUAL-IN, dan Keterangan.
 - Input jam memakai time picker native. Aktivitas dan level tangki baru otomatis terisi jam sekarang.
 - Sub-kegiatan disimpan dengan cara digabung ke `deskripsi` menggunakan pemisah `". "`.
 
@@ -446,6 +447,28 @@ Hanya supervisor yang dapat membaca audit trail.
       "start": "20:00",
       "switch": "21:00",
       "stop": "22:00",
+      "keterangan": ""
+    }
+  ],
+  "penimbunanTanks": [
+    {
+      "noTangki": "5",
+      "namaProduk": "Pertadex",
+      "movOut": "OPEN",
+      "movIn": "CLOSE",
+      "valveManualOut": "OPEN",
+      "valveManualIn": "CLOSE",
+      "keterangan": ""
+    }
+  ],
+  "penyaluranTanks": [
+    {
+      "noTangki": "6",
+      "namaProduk": "Pertalite",
+      "movOut": "OPEN",
+      "movIn": "CLOSE",
+      "valveManualOut": "OPEN",
+      "valveManualIn": "CLOSE",
       "keterangan": ""
     }
   ],

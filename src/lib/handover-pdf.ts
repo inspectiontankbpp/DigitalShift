@@ -614,6 +614,50 @@ export async function renderHandoverPdf(
     { title: "Tangki Penerimaan", emptyText: "Tidak ada data tangki penerimaan" }
   )
 
+  // Tank operations
+  const tankOperationColumns: Column[] = [
+    { header: "No", width: 8, align: "center" },
+    { header: "No. Tangki", width: 20, align: "center" },
+    { header: "Produk", width: 38, align: "left" },
+    { header: "MOV-OUT", width: 17, align: "center" },
+    { header: "MOV-IN", width: 17, align: "center" },
+    { header: "VALVE MANUAL-OUT", width: 27, align: "center" },
+    { header: "VALVE MANUAL-IN", width: 27, align: "center" },
+    {
+      header: "Keterangan",
+      width: CONTENT_WIDTH - 8 - 20 - 38 - 17 - 17 - 27 - 27,
+      align: "left",
+    },
+  ]
+  renderTable(
+    tankOperationColumns,
+    (op.penimbunanTanks || []).map((tank, idx) => [
+      String(idx + 1),
+      tank.noTangki || "-",
+      tank.namaProduk || "-",
+      tank.movOut || "-",
+      tank.movIn || "-",
+      tank.valveManualOut || "-",
+      tank.valveManualIn || "-",
+      tank.keterangan || "-",
+    ]),
+    { title: "Tangki Penimbunan", emptyText: "Tidak ada data tangki penimbunan" }
+  )
+  renderTable(
+    tankOperationColumns,
+    (op.penyaluranTanks || []).map((tank, idx) => [
+      String(idx + 1),
+      tank.noTangki || "-",
+      tank.namaProduk || "-",
+      tank.movOut || "-",
+      tank.movIn || "-",
+      tank.valveManualOut || "-",
+      tank.valveManualIn || "-",
+      tank.keterangan || "-",
+    ]),
+    { title: "Tangki Penyaluran", emptyText: "Tidak ada data tangki penyaluran" }
+  )
+
   // Signatures
   const signatureHeight = 58
   ensure(signatureHeight)
