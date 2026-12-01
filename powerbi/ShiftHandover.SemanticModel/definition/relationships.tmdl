@@ -202,3 +202,27 @@ relationship ReceivingTankFact_no_tanki_normalized_DimTank
 	fromColumn: ReceivingTankFact.no_tanki_normalized
 	toColumn: DimTank.no_tanki_key
 
+relationship TankOperationFact_tanggal_operasional_DimDate
+	fromColumn: TankOperationFact.tanggal_operasional
+	toColumn: DimDate.date
+
+relationship TankOperationFact_shift_id_DimShift
+	fromColumn: TankOperationFact.shift_id
+	toColumn: DimShift.shift_id
+
+relationship TankOperationFact_operator_id_DimOperator
+	fromColumn: TankOperationFact.operator_id
+	toColumn: DimOperator.operator_id
+
+relationship TankOperationFact_regu_shift_DimRegu
+	fromColumn: TankOperationFact.regu_shift
+	toColumn: DimRegu.regu_shift
+
+relationship TankOperationFact_nama_produk_DimProduct
+	fromColumn: TankOperationFact.nama_produk
+	toColumn: DimProduct.produk
+
+relationship TankOperationFact_no_tanki_normalized_DimTank
+	fromColumn: TankOperationFact.no_tanki_normalized
+	toColumn: DimTank.no_tanki_key
+

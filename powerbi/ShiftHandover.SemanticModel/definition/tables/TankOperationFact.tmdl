@@ -1,0 +1,119 @@
+/// Fakta operasi Tangki Penimbunan dan Tangki Penyaluran.
+table TankOperationFact
+	lineageTag: 58c268a2-af85-48af-9bc7-aaeb9c71a8ff
+
+	/// Jumlah baris operasi tangki.
+	measure 'Total Operasi Tangki' = COUNTROWS(TankOperationFact)
+		formatString: #,##0
+		lineageTag: 55d06aab-dd67-47da-b967-7a033fc9f879
+
+	/// Jumlah tangki penimbunan.
+	measure 'Total Tangki Penimbunan' = CALCULATE([Total Operasi Tangki], TankOperationFact[operation_type] = "Penimbunan")
+		formatString: #,##0
+		lineageTag: 5fbf1087-d039-47c2-a1fe-88a533bddeb9
+
+	/// Jumlah tangki penyaluran.
+	measure 'Total Tangki Penyaluran' = CALCULATE([Total Operasi Tangki], TankOperationFact[operation_type] = "Penyaluran")
+		formatString: #,##0
+		lineageTag: c64d6078-3155-4baf-84b1-b64ed29e6a13
+
+	column handover_id
+		dataType: string
+		isHidden
+		lineageTag: 883a5ac1-8126-47b6-a495-b63c0b525092
+		sourceColumn: handover_id
+
+	column form_number
+		dataType: string
+		lineageTag: 0d2f09e2-660e-422a-a780-47ceb2f847bc
+		sourceColumn: form_number
+
+	column tanggal_operasional
+		dataType: dateTime
+		lineageTag: 4983718d-8d78-4b91-9591-4be648fdfe1d
+		sourceColumn: tanggal_operasional
+
+	column shift_id
+		dataType: string
+		isHidden
+		lineageTag: d0b8d310-13a4-4c37-b411-d8124ebc2cb8
+		sourceColumn: shift_id
+
+	column shift_name
+		dataType: string
+		isHidden
+		lineageTag: b70e3fc1-b08b-4207-9506-912768c21ada
+		sourceColumn: shift_name
+
+	column regu_shift
+		dataType: string
+		isHidden
+		lineageTag: 4dbdb3c6-b4e1-4921-9492-d5663a8cd1a9
+		sourceColumn: regu_shift
+
+	column operator_id
+		dataType: string
+		isHidden
+		lineageTag: 96db2b54-4e1f-48d9-865d-00b5e2fb9223
+		sourceColumn: operator_id
+
+	column operator_name
+		dataType: string
+		isHidden
+		lineageTag: 4dca049c-d232-42f1-885e-f7611e5c3fce
+		sourceColumn: operator_name
+
+	column operation_type
+		dataType: string
+		lineageTag: 9f6d7ea4-4a7a-481a-8e75-0c4d412d772a
+		sourceColumn: operation_type
+
+	column no_tanki_normalized
+		dataType: string
+		isHidden
+		lineageTag: 835f3a3a-5b50-47ca-be70-d55d65a19767
+		sourceColumn: no_tanki_normalized
+
+	column no_tangki
+		dataType: string
+		lineageTag: f3769e7c-6271-483c-96b1-40903dce56bb
+		sourceColumn: no_tangki
+
+	column nama_produk
+		dataType: string
+		lineageTag: 6b082054-97b1-46b1-9f71-6f817d0dcfce
+		sourceColumn: nama_produk
+
+	column mov_out
+		dataType: string
+		lineageTag: 3df3e752-daa2-4a50-a9e3-8d24183889bd
+		sourceColumn: mov_out
+
+	column mov_in
+		dataType: string
+		lineageTag: a6e19627-045d-4e51-85fb-85b3860c36b6
+		sourceColumn: mov_in
+
+	column valve_manual_out
+		dataType: string
+		lineageTag: 1b79931a-348d-4407-b59b-da1450c968f1
+		sourceColumn: valve_manual_out
+
+	column valve_manual_in
+		dataType: string
+		lineageTag: 64661969-51fb-47dc-ab72-d492040260a8
+		sourceColumn: valve_manual_in
+
+	column keterangan
+		dataType: string
+		lineageTag: b7e57974-13c2-47d8-8911-4c94971938e9
+		sourceColumn: keterangan
+
+	partition TankOperationFact = m
+		mode: directQuery
+		source =
+				let
+				    Source = SupabasePostgres,
+				    Nav = Source{[Schema="reporting",Item="tank_operation_fact"]}[Data]
+				in
+				    Nav

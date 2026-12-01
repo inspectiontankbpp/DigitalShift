@@ -135,3 +135,14 @@ SUM(ReceivingTankFact[est_jumlah_kl])
 
 Handover dengan Penerimaan =
 CALCULATE([Total Handover], HandoverFact[receiving_tank_count] > 0)
+
+// TankOperationFact
+
+Total Operasi Tangki =
+COUNTROWS(TankOperationFact)
+
+Total Tangki Penimbunan =
+CALCULATE([Total Operasi Tangki], TankOperationFact[operation_type] = "Penimbunan")
+
+Total Tangki Penyaluran =
+CALCULATE([Total Operasi Tangki], TankOperationFact[operation_type] = "Penyaluran")

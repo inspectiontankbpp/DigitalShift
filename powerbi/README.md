@@ -3,9 +3,9 @@
 Folder ini berisi proyek Power BI berbasis PBIP/TMDL dan aset pendukung.
 
 - `ShiftHandover.pbip` — shortcut proyek untuk dibuka di Power BI Desktop.
-- `ShiftHandover.SemanticModel/` — model DirectQuery: 12 dimensi, 10 fact, 51 relasi, 44 measure.
-- `ShiftHandover.Report/` — laporan PBIR: 4 halaman, 43 visual.
-- `measures.dax` — daftar 44 measure DAX yang dihasilkan dari semantic model.
+- `ShiftHandover.SemanticModel/` — model DirectQuery: 12 dimensi, 11 fact, 57 relasi, 47 measure.
+- `ShiftHandover.Report/` — laporan PBIR: 5 halaman, 51 visual.
+- `measures.dax` — daftar 47 measure DAX yang dihasilkan dari semantic model.
 - Panduan lengkap: `../docs/integrasi-power-bi.md`.
 
 ## Alur singkat
@@ -41,13 +41,13 @@ Power BI Desktop memvalidasi sertifikat PostgreSQL. Supabase memakai CA self-sig
 
 Untuk menu download di aplikasi, unggah file ke Supabase Storage private bucket `powerbi` dengan nama `ShiftHandover.pbix`. Route `/api/powerbi/download` mengambil file dari Storage dan hanya mengizinkan supervisor.
 
-Halaman laporan: **Ringkasan Operasional**, **Tangki Penerimaan**, **Approval & Kepatuhan**, **Aset & Keselamatan**.
+Halaman laporan: **Ringkasan Operasional**, **Tangki Penerimaan**, **Tangki Penimbunan & Penyaluran**, **Approval & Kepatuhan**, **Aset & Keselamatan**.
 
 ## Validasi yang sudah dilakukan
 
 - Schema PBIP/PBIR: seluruh file JSON valid, 0 error.
-- TMDL: berhasil di-import ulang oleh Power BI Modeling MCP dan diekspor ulang tanpa perubahan.
-- Referensi laporan: 43 visual, semuanya cocok dengan tabel/kolom/measure di model.
+- TMDL: mengikuti pola tabel dan relasi yang ada; validasi penuh dilakukan saat membuka PBIP di Power BI Desktop.
+- Referensi laporan: 51 visual, semuanya cocok dengan tabel/kolom/measure di model.
 
 Catatan: gunakan session pooler di atas karena direct host hanya IPv6. Jangan memakai transaction pooler port `6543` untuk DirectQuery.
 

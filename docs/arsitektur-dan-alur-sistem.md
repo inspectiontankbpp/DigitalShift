@@ -644,10 +644,10 @@ Jika sinkronisasi dibutuhkan lagi, buat desain baru yang mempertimbangkan autent
 
 Power BI memakai jalur read-only terpisah dari aplikasi:
 
-- Schema `reporting` berisi 9 view fakta dan 12 view dimensi yang sudah mem-flatten `operational_data`.
+- Schema `reporting` berisi 11 view fakta dan 12 view dimensi yang sudah mem-flatten `operational_data`.
 - Role `powerbi_reader` hanya mendapat `CONNECT`, `USAGE` schema `reporting`, dan `SELECT` ke view.
 - Power BI Desktop memakai DirectQuery ke view tersebut; data tetap live tanpa Power BI Service.
-- Proyek PBIP/TMDL siap pakai ada di `powerbi/`: model 12 dimensi + 9 fact + 45 relasi + 41 measure, serta laporan 3 halaman dan 35 visual.
+- Proyek PBIP/TMDL siap pakai ada di `powerbi/`: model 12 dimensi + 11 fact + 57 relasi + 47 measure, serta laporan 5 halaman dan 51 visual.
 - Menu `/powerbi` khusus supervisor menyediakan download `ShiftHandover.pbix` dari Supabase Storage private bucket `powerbi` lewat Route Handler `/api/powerbi/download`. Kredensial database tidak ditampilkan di aplikasi; bagikan lewat password manager.
 - Panduan koneksi, measures DAX, dan batasan ada di `docs/integrasi-power-bi.md`.
 
