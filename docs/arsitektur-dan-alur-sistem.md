@@ -72,7 +72,7 @@ src/
       approvals/            Review & riwayat approval
       reports/              Daftar laporan, filter, export CSV/PDF
       reports/print/        Halaman cetak laporan
-      settings/             Admin users, shifts & tanks (supervisor)
+      settings/             Admin users, shifts, tanks & password (supervisor)
   components/
     header.tsx              Navigasi berdasarkan role
     realtime-subscriber.tsx Toast realtime untuk handover
@@ -252,11 +252,11 @@ Operator tidak dapat membuka halaman ini.
 
 Hanya supervisor. Berisi tab:
 
-- **Users**: CRUD data `profiles`.
+- **Users**: tambah user lewat Edge Function `create-user`, edit profil, dan ganti password user (supervisor atau operator) lewat Edge Function `change-user-password`.
 - **Shifts**: CRUD `shifts` (nama; jam shift diisi manual di form handover).
 - **Tanks**: CRUD `tank_products` (no. tangki, produk, urutan, status aktif).
 
-Tab Users mengelola baris `profiles`, bukan membuat akun Supabase Auth. Pembuatan akun Auth tetap dilakukan di Supabase. Tab Tanks mengelola master `tank_products`; hanya tangki aktif yang muncul di form handover.
+Tambah user memanggil Edge Function `create-user` yang memverifikasi caller sebagai supervisor, membuat akun Supabase Auth dengan Admin API, lalu memastikan baris `profiles` cocok. Trigger `handle_new_user` juga membuat profil awal dari metadata. Kolom password pada form edit memanggil `change-user-password` untuk memakai Admin API. Tab Tanks mengelola master `tank_products`; hanya tangki aktif yang muncul di form handover.
 
 ## 7. Siklus Status Handover
 

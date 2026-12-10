@@ -14,6 +14,16 @@ import { Badge } from "@/components/ui/badge"
 import { Tabs, TabContent, TabList, TabTrigger } from "@/components/ui/tabs"
 import { Plus, Edit, Trash2, Save, Loader2, Users, Clock, Fuel } from "lucide-react"
 
+async function getFunctionErrorMessage(error: unknown, fallback: string) {
+  const context = (error as { context?: Response }).context
+  if (context && typeof context.json === "function") {
+    const body = await context.json().catch(() => null) as { error?: string } | null
+    if (body?.error) return body.error
+  }
+  const message = (error as { message?: string })?.message
+  return message || fallback
+}
+
 export default function SettingsPage() {
   const router = useRouter()
   const { profile, loading: authLoading } = useUser()
@@ -59,6 +69,9 @@ export default function SettingsPage() {
   }, [activeTab, getTableData])
 
   const handleSave = async (type: string) => {
+    const newPassword = String(formData.password ?? "")
+    const newPasswordConfirm = String(formData.password_confirm ?? "")
+
     if (type === "users") {
       if (!formData.full_name || String(formData.full_name).trim() === "") {
         toast.error("Nama wajib diisi.")
@@ -68,9 +81,37 @@ export default function SettingsPage() {
         toast.error("Role wajib dipilih.")
         return
       }
-      if (formData.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(formData.email))) {
+      const email = String(formData.email ?? "").trim()
+      if (!email) {
+        toast.error("Email wajib diisi.")
+        return
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         toast.error("Format email tidak valid.")
         return
+      }
+      if (!editItem?.id) {
+        if (!newPassword) {
+          toast.error("Password wajib diisi untuk user baru.")
+          return
+        }
+        if (newPassword.length < 8) {
+          toast.error("Password minimal 8 karakter.")
+          return
+        }
+        if (newPassword !== newPasswordConfirm) {
+          toast.error("Konfirmasi password tidak cocok.")
+          return
+        }
+      } else if (newPassword || newPasswordConfirm) {
+        if (newPassword.length < 8) {
+          toast.error("Password baru minimal 8 karakter.")
+          return
+        }
+        if (newPassword !== newPasswordConfirm) {
+          toast.error("Konfirmasi password baru tidak cocok.")
+          return
+        }
       }
     }
     if (type === "shifts" && (!formData.name || String(formData.name).trim() === "")) {
@@ -87,24 +128,55 @@ export default function SettingsPage() {
         return
       }
     }
+    const isCreatingUser = type === "users" && !editItem?.id
     setSaving(true)
     try {
-      const table = type === "users" ? "profiles" : type === "tanks" ? "tank_products" : type
-      const keyField = type === "tanks" ? "no_tanki" : "id"
       const editKey = type === "tanks" ? editItem?.no_tanki : editItem?.id
-      if (editKey) {
-        const { error } = await supabase.from(table).update(formData).eq(keyField, String(editKey))
-        if (error) throw error
+
+      if (isCreatingUser) {
+        const { data, error } = await supabase.functions.invoke("create-user", {
+          body: {
+            email: String(formData.email ?? "").trim(),
+            password: newPassword,
+            full_name: String(formData.full_name ?? "").trim(),
+            role: String(formData.role ?? ""),
+            phone: String(formData.phone ?? "").trim(),
+          },
+        })
+        if (error) throw new Error(await getFunctionErrorMessage(error, "Gagal membuat user."))
+        if (data?.error) throw new Error(String(data.error))
       } else {
-        const { error } = await supabase.from(table).insert(formData)
-        if (error) throw error
+        const table = type === "users" ? "profiles" : type === "tanks" ? "tank_products" : type
+        const keyField = type === "tanks" ? "no_tanki" : "id"
+        const payload = { ...formData }
+        delete payload.password
+        delete payload.password_confirm
+
+        if (editKey) {
+          const { error } = await supabase.from(table).update(payload).eq(keyField, String(editKey))
+          if (error) throw error
+        } else {
+          const { error } = await supabase.from(table).insert(payload)
+          if (error) throw error
+        }
       }
+
+      if (type === "users" && editKey && newPassword) {
+        const { data, error } = await supabase.functions.invoke("change-user-password", {
+          body: { userId: String(editKey), password: newPassword },
+        })
+        if (error) throw new Error(await getFunctionErrorMessage(error, "Gagal mengganti password."))
+        if (data?.error) throw new Error(String(data.error))
+      }
+
       setEditItem(null)
       setFormData({})
       applyData(type, await getTableData(type))
+      toast.success(isCreatingUser ? "User berhasil dibuat." : newPassword ? "User dan password berhasil diperbarui." : "Data berhasil disimpan.")
     } catch (error) {
       console.error("Error:", error)
-      toast.error("Gagal menyimpan data.")
+      const msg = (error as { message?: string })?.message || ""
+      toast.error(msg || "Gagal menyimpan data.")
     } finally {
       setSaving(false)
     }
@@ -157,7 +229,7 @@ export default function SettingsPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold tracking-tight">Administration</h1>
-        <p className="text-muted-foreground mt-1">Manage users, shifts, and tanks</p>
+        <p className="text-muted-foreground mt-1">Manage users, shifts, tanks, and account security</p>
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab}>
@@ -227,6 +299,29 @@ export default function SettingsPage() {
                             onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                           />
                         </div>
+                        <div className="space-y-1">
+                          <Label>{editItem?.id ? "Password Baru" : "Password"}</Label>
+                          <Input
+                            type="password"
+                            autoComplete="new-password"
+                            value={String(formData.password ?? "")}
+                            onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                            placeholder={editItem?.id ? "Kosongkan jika tidak diubah" : "Minimal 8 karakter"}
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <Label>{editItem?.id ? "Konfirmasi Password Baru" : "Konfirmasi Password"}</Label>
+                          <Input
+                            type="password"
+                            autoComplete="new-password"
+                            value={String(formData.password_confirm ?? "")}
+                            onChange={(e) => setFormData({ ...formData, password_confirm: e.target.value })}
+                            placeholder={editItem?.id ? "Ulangi password baru" : "Ulangi password"}
+                          />
+                        </div>
+                        <p className="text-xs text-muted-foreground sm:col-span-2 lg:col-span-3">
+                          Minimal 8 karakter. {editItem?.id ? "Password hanya diganti jika kolom diisi." : "Password wajib diisi untuk user baru."}
+                        </p>
                       </>
                     )}
                     {activeTab === "shifts" && (

@@ -12,7 +12,7 @@ PWA internal untuk serah terima shift dan logbook operasional. Antarmuka menggun
 - Approval dan reopen oleh supervisor.
 - Laporan dan ekspor CSV/PDF.
 - Halaman cetak handover dan laporan.
-- Pengaturan master data: users, shifts, dan tanks.
+- Pengaturan master data: users, shifts, dan tanks, serta ganti password user oleh supervisor.
 - Dashboard ringkasan operasional.
 - Unduhan laporan Power BI (`.pbix`) khusus supervisor.
 - PWA dengan service worker dan halaman offline.
@@ -67,6 +67,7 @@ src/
   lib/                  Supabase client/server, tipe handover, PDF, utils
 supabase/
   migrations/           Migrasi SQL manual, diterapkan berurutan
+  functions/            Edge Function create-user & change-user-password
 powerbi/
   ShiftHandover.*       Proyek PBIP/TMDL siap dibuka di Power BI Desktop
 docs/
@@ -126,6 +127,17 @@ Data utama:
 Seluruh payload operasional (level tangki, QC, peralatan kritis, tangki penimbunan/penyaluran, alat keselamatan, transfer, tim) disimpan di `handovers.operational_data`. Tipe TypeScript-nya ada di `src/lib/handover-types.ts`.
 
 Migrasi berada di `supabase/migrations/NN_*.sql` dan diterapkan manual secara berurutan. Jangan mengulang migrasi `01`–`09` setelah migrasi `10`: migrasi awal memakai RLS yang permissive, sedangkan `10_security_rls_audit_indexes.sql` adalah perbaikan keamanannya. Setelah membuat view baru di schema `public`, cabut privilege default dan berikan hanya privilege yang dibutuhkan.
+
+## Edge Function
+
+`supabase/functions/create-user` dipakai supervisor untuk membuat akun Auth + profil dari halaman Settings, sedangkan `supabase/functions/change-user-password` dipakai untuk mengganti password user. Deploy keduanya dengan:
+
+```bash
+supabase functions deploy create-user
+supabase functions deploy change-user-password
+```
+
+Kedua fungsi memakai secret key bawaan Edge Functions dan hanya mengizinkan caller dengan role `supervisor`.
 
 ## Power BI
 
