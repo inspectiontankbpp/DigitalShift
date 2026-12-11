@@ -55,15 +55,6 @@ export interface QCCheck {
   keterangan: string
 }
 
-export interface CriticalEquipment {
-  id?: string
-  kategori: "Penerimaan" | "Penimbunan" | "Penyaluran"
-  namaPeralatan: string
-  status: string
-  kondisi: string
-  keterangan: string
-}
-
 export interface SafetyTool {
   id?: string
   nama: string
@@ -105,6 +96,46 @@ export interface TankOperation {
   keterangan: string
 }
 
+export interface AtgMonitoring {
+  id?: string
+  noTangki: string
+  produk: string
+  jam1: string
+  jam2: string
+  jam3: string
+  jam4: string
+  jam5: string
+  jam6: string
+  jam7: string
+  jam8: string
+}
+
+export const ATG_HOUR_FIELDS = ["jam1", "jam2", "jam3", "jam4", "jam5", "jam6", "jam7", "jam8"] as const
+export type AtgHourField = (typeof ATG_HOUR_FIELDS)[number]
+export type AtgField = "noTangki" | "produk" | AtgHourField
+
+export function createAtgRow(noTangki = "", produk = ""): AtgMonitoring {
+  return {
+    noTangki,
+    produk,
+    jam1: "",
+    jam2: "",
+    jam3: "",
+    jam4: "",
+    jam5: "",
+    jam6: "",
+    jam7: "",
+    jam8: "",
+  }
+}
+
+export function createDefaultAtgRows(tankProducts: TankProduct[]): AtgMonitoring[] {
+  return Array.from({ length: 14 }, (_, index) => {
+    const noTangki = String(index + 1)
+    return createAtgRow(noTangki, getTankProduct(tankProducts, noTangki))
+  })
+}
+
 export const DEFAULT_MENGETAHUI_JABATAN = {
   danru: "Danru",
   spv: "Sr. Spv II Fuel & LPG RSD",
@@ -135,12 +166,12 @@ export interface OperationalData {
   jamShift?: string
   tankLevels?: TankLevel[]
   qcChecks?: QCCheck[]
-  criticalEquipment?: CriticalEquipment[]
   safetyTools?: SafetyTool[]
   transferRequests?: TransferRequest[]
   receivingTanks?: ReceivingTank[]
   penimbunanTanks?: TankOperation[]
   penyaluranTanks?: TankOperation[]
+  atgMonitoring?: AtgMonitoring[]
   teams?: HandoverTeams
 }
 
@@ -153,20 +184,4 @@ export const DEFAULT_SAFETY_TOOLS: SafetyTool[] = [
   { nama: "Senter 2", status: "ADA", kondisi: "Berfungsi", keterangan: "" },
   { nama: "Tablet Isafe Mobile", status: "ADA", kondisi: "Berfungsi", keterangan: "" },
   { nama: "Body Harness", status: "ADA", kondisi: "Berfungsi", keterangan: "" },
-]
-
-export const DEFAULT_CRITICAL_EQUIPMENT: CriticalEquipment[] = [
-  { kategori: "Penerimaan", namaPeralatan: "MOV", status: "OK", kondisi: "Berfungsi", keterangan: "" },
-  { kategori: "Penerimaan", namaPeralatan: "Valve In Tangki", status: "OK", kondisi: "Berfungsi", keterangan: "" },
-  { kategori: "Penerimaan", namaPeralatan: "Valve Out Tangki", status: "OK", kondisi: "Berfungsi", keterangan: "" },
-  { kategori: "Penerimaan", namaPeralatan: "ATG", status: "OK", kondisi: "Berfungsi", keterangan: "" },
-  { kategori: "Penerimaan", namaPeralatan: "Valve Manual", status: "OK", kondisi: "Berfungsi", keterangan: "" },
-  { kategori: "Penimbunan", namaPeralatan: "MOV", status: "OK", kondisi: "Berfungsi", keterangan: "" },
-  { kategori: "Penimbunan", namaPeralatan: "Valve In Tangki", status: "OK", kondisi: "Berfungsi", keterangan: "" },
-  { kategori: "Penimbunan", namaPeralatan: "Valve Out Tangki", status: "OK", kondisi: "Berfungsi", keterangan: "" },
-  { kategori: "Penimbunan", namaPeralatan: "ATG", status: "OK", kondisi: "Berfungsi", keterangan: "" },
-  { kategori: "Penimbunan", namaPeralatan: "Valve Manual", status: "OK", kondisi: "Berfungsi", keterangan: "" },
-  { kategori: "Penyaluran", namaPeralatan: "MOV Out Tanki", status: "OK", kondisi: "Berfungsi", keterangan: "" },
-  { kategori: "Penyaluran", namaPeralatan: "ATG", status: "OK", kondisi: "Berfungsi", keterangan: "" },
-  { kategori: "Penyaluran", namaPeralatan: "Valve Manual", status: "OK", kondisi: "Berfungsi", keterangan: "" },
 ]

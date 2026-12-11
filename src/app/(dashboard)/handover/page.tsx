@@ -21,22 +21,25 @@ import { Plus, Trash2, Save, Send, Loader2, CheckSquare, Layers, AlertCircle, Ey
 import { ResponsiveScale } from "@/components/responsive-scale"
 import { ShiftHandoverDocument } from "@/components/handover/shift-handover-document"
 import { TankOperationTable } from "@/components/handover/tank-operation-table"
+import { AtgMonitoringTable } from "@/components/handover/atg-monitoring-table"
 import { getLocalDateKey } from "@/lib/format"
 import {
   DEFAULT_MENGETAHUI_JABATAN,
   DEFAULT_SAFETY_TOOLS,
-  DEFAULT_CRITICAL_EQUIPMENT,
   getCurrentTimeValue,
   getTankProduct,
   normalizeActivityTime,
   TankLevel,
   TankProduct,
   QCCheck,
-  CriticalEquipment,
   SafetyTool,
   TransferRequest,
   ReceivingTank,
   TankOperation,
+  AtgMonitoring,
+  AtgField,
+  createAtgRow,
+  createDefaultAtgRows,
   HandoverTeams,
   OperationalData
 } from "@/lib/handover-types"
@@ -109,13 +112,13 @@ export default function HandoverFormPage() {
 
   const [qcChecks, setQcChecks] = useState<QCCheck[]>([])
 
-  const [criticalEquipment, setCriticalEquipment] = useState<CriticalEquipment[]>(DEFAULT_CRITICAL_EQUIPMENT)
   const [safetyTools, setSafetyTools] = useState<SafetyTool[]>(DEFAULT_SAFETY_TOOLS)
 
   const [transferRequests, setTransferRequests] = useState<TransferRequest[]>([])
   const [receivingTanks, setReceivingTanks] = useState<ReceivingTank[]>([])
   const [penimbunanTanks, setPenimbunanTanks] = useState<TankOperation[]>([])
   const [penyaluranTanks, setPenyaluranTanks] = useState<TankOperation[]>([])
+  const [atgMonitoring, setAtgMonitoring] = useState<AtgMonitoring[]>([])
 
   const [teams, setTeams] = useState<HandoverTeams>({
     yangMenyerahkan: { danru: profile?.full_name || "", anggota1: "", anggota2: "" },
@@ -238,20 +241,6 @@ export default function HandoverFormPage() {
     setQcChecks(qcChecks.filter((_, i) => i !== idx))
   }
 
-  const updateCriticalEq = (idx: number, field: keyof CriticalEquipment, value: string) => {
-    const updated = [...criticalEquipment]
-    updated[idx] = { ...updated[idx], [field]: value }
-    setCriticalEquipment(updated)
-  }
-
-  const addCriticalEq = (kategori: string) => {
-    setCriticalEquipment([...criticalEquipment, { kategori: kategori as CriticalEquipment["kategori"], namaPeralatan: "", status: "OK", kondisi: "Berfungsi", keterangan: "" }])
-  }
-
-  const removeCriticalEq = (idx: number) => {
-    setCriticalEquipment(criticalEquipment.filter((_, i) => i !== idx))
-  }
-
   const updateSafetyTool = (idx: number, field: keyof SafetyTool, value: string) => {
     const updated = [...safetyTools]
     updated[idx] = { ...updated[idx], [field]: value }
@@ -349,6 +338,36 @@ export default function HandoverFormPage() {
     setter((prev) => prev.filter((_, i) => i !== idx))
   }
 
+  const addAtgRow = () => {
+    setAtgMonitoring((prev) => [...prev, createAtgRow()])
+  }
+
+  const fillDefaultAtgRows = () => {
+    setAtgMonitoring(createDefaultAtgRows(tankProducts))
+  }
+
+  const updateAtgRow = (idx: number, field: AtgField, value: string) => {
+    setAtgMonitoring((prev) => prev.map((row, rowIdx) => (rowIdx === idx ? { ...row, [field]: value } : row)))
+  }
+
+  const updateAtgTankNumber = (idx: number, value: string) => {
+    setAtgMonitoring((prev) =>
+      prev.map((row, rowIdx) =>
+        rowIdx === idx
+          ? {
+              ...row,
+              noTangki: value,
+              produk: value ? getTankProduct(tankProducts, value) || row.produk : "",
+            }
+          : row
+      )
+    )
+  }
+
+  const removeAtgRow = (idx: number) => {
+    setAtgMonitoring((prev) => prev.filter((_, i) => i !== idx))
+  }
+
   const handleReguChange = (value: string) => {
     const shift = shiftOptions.find((s) => s.id === value)
     if (!shift) {
@@ -395,12 +414,12 @@ export default function HandoverFormPage() {
         jamShift,
         tankLevels,
         qcChecks,
-        criticalEquipment,
         safetyTools,
         transferRequests,
         receivingTanks,
         penimbunanTanks,
         penyaluranTanks,
+        atgMonitoring,
         teams,
       }
 
@@ -508,12 +527,12 @@ export default function HandoverFormPage() {
       jamShift,
       tankLevels,
       qcChecks,
-      criticalEquipment,
       safetyTools,
       transferRequests,
       receivingTanks,
       penimbunanTanks,
       penyaluranTanks,
+      atgMonitoring,
       teams,
     },
   }
@@ -832,96 +851,6 @@ export default function HandoverFormPage() {
           </div>
         </Card>
 
-        {/* Critical Equipment & Safety Tools */}
-        <Card className="p-6 space-y-6">
-          <h2 className="text-lg font-semibold flex items-center gap-2">
-            <CheckSquare className="h-5 w-5 text-primary" />
-            Pemeriksaan Peralatan Operasi Kritikal
-          </h2>
-
-          <div className="space-y-6">
-            {["Penerimaan", "Penimbunan", "Penyaluran"].map((area) => {
-              const items = criticalEquipment.filter((e) => e.kategori === area)
-              return (
-                <div key={area}>
-                  <div className="flex items-center justify-between mb-2">
-                    <h3 className="font-medium text-sm bg-muted/30 px-3 py-1.5 rounded">{area}</h3>
-                    <Button type="button" variant="outline" size="sm" onClick={() => addCriticalEq(area)}>
-                      <Plus className="h-3 w-3 mr-1" /> Tambah
-                    </Button>
-                  </div>
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-xs border-collapse">
-                      <thead>
-                        <tr className="bg-muted/50">
-                          <th className="border px-2 py-1.5 text-left font-medium">Nama Peralatan</th>
-                          <th className="border px-2 py-1.5 text-left font-medium w-28">Status</th>
-                          <th className="border px-2 py-1.5 text-left font-medium w-28">Kondisi</th>
-                          <th className="border px-2 py-1.5 text-left font-medium">Keterangan</th>
-                          <th className="border px-1 py-1.5 w-8"></th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {items.length === 0 ? (
-                          <tr>
-                            <td colSpan={5} className="border px-4 py-3 text-center text-muted-foreground">
-                              Belum ada peralatan
-                            </td>
-                          </tr>
-                        ) : (
-                          items.map((eq, eqIdx) => {
-                            const idx = criticalEquipment.indexOf(eq)
-                            return (
-                              <tr key={eq.id || `${area}-${eqIdx}`}>
-                                <td className="border px-1 py-1">
-                                  <Input className="h-7 text-xs" value={eq.namaPeralatan} onChange={(e) => updateCriticalEq(idx, "namaPeralatan", e.target.value)} placeholder="Nama peralatan..." />
-                                </td>
-                                <td className="border px-1 py-1">
-                                  <Select value={eq.status} onValueChange={(v) => updateCriticalEq(idx, "status", v)}>
-                                    <SelectTrigger className="h-7 text-xs">
-                                      <SelectValue />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                      <SelectItem value="OK">OK</SelectItem>
-                                      <SelectItem value="Tidak OK">Tidak OK</SelectItem>
-                                      <SelectItem value="Maintenance">Maintenance</SelectItem>
-                                      <SelectItem value="Tidak Digunakan">Tidak Digunakan</SelectItem>
-                                    </SelectContent>
-                                  </Select>
-                                </td>
-                                <td className="border px-1 py-1">
-                                  <Select value={eq.kondisi} onValueChange={(v) => updateCriticalEq(idx, "kondisi", v)}>
-                                    <SelectTrigger className="h-7 text-xs">
-                                      <SelectValue />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                      <SelectItem value="Berfungsi">Berfungsi</SelectItem>
-                                      <SelectItem value="Tidak Berfungsi">Tidak Berfungsi</SelectItem>
-                                      <SelectItem value="Perlu Perbaikan">Perlu Perbaikan</SelectItem>
-                                    </SelectContent>
-                                  </Select>
-                                </td>
-                                <td className="border px-1 py-1">
-                                  <Input className="h-7 text-xs" value={eq.keterangan} onChange={(e) => updateCriticalEq(idx, "keterangan", e.target.value)} placeholder="-" />
-                                </td>
-                                <td className="border px-1 py-1 text-center">
-                                  <Button type="button" variant="ghost" size="icon" className="h-6 w-6" onClick={() => removeCriticalEq(idx)}>
-                                    <Trash2 className="h-3 w-3 text-destructive" />
-                                  </Button>
-                                </td>
-                              </tr>
-                            )
-                          })
-                        )}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              )
-            })}
-          </div>
-        </Card>
-
         {/* Tangki Penimbunan */}
         <Card className="p-6 space-y-4">
           <h2 className="text-lg font-semibold flex items-center gap-2">
@@ -1020,6 +949,23 @@ export default function HandoverFormPage() {
               </tbody>
             </table>
           </div>
+        </Card>
+
+        {/* Monitoring Level ATG */}
+        <Card className="p-6 space-y-4">
+          <h2 className="text-lg font-semibold flex items-center gap-2">
+            <Layers className="h-5 w-5 text-primary" />
+            Monitoring Level ATG
+          </h2>
+          <AtgMonitoringTable
+            rows={atgMonitoring}
+            tankProducts={tankProducts}
+            onAdd={addAtgRow}
+            onFillDefault={fillDefaultAtgRows}
+            onUpdate={updateAtgRow}
+            onUpdateNumber={updateAtgTankNumber}
+            onRemove={removeAtgRow}
+          />
         </Card>
 
         {/* Permintaan Transfer Tangki */}

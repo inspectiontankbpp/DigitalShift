@@ -207,26 +207,12 @@ export default async function DashboardPage() {
       ? `${Math.round(averageApprovalHours * 60)} mnt`
       : `${averageApprovalHours.toFixed(1)} jam`
 
-  let criticalOk = 0
-  let criticalTotal = 0
   let safetyOk = 0
   let safetyTotal = 0
   const equipmentIssues: { name: string; form: string; note: string }[] = []
 
   for (const handover of weekHandovers) {
     const operational = handover.operational_data
-    for (const item of operational?.criticalEquipment ?? []) {
-      criticalTotal += 1
-      if (isReady(item.status, item.kondisi, "OK")) {
-        criticalOk += 1
-      } else {
-        equipmentIssues.push({
-          name: item.namaPeralatan || "Critical equipment",
-          form: handover.form_number || "-",
-          note: item.keterangan || item.kondisi || "Tidak siap",
-        })
-      }
-    }
     for (const item of operational?.safetyTools ?? []) {
       safetyTotal += 1
       if (isReady(item.status, item.kondisi, "ADA")) {
@@ -241,8 +227,8 @@ export default async function DashboardPage() {
     }
   }
 
-  const readinessTotal = criticalTotal + safetyTotal
-  const readinessPct = readinessTotal > 0 ? Math.round(((criticalOk + safetyOk) / readinessTotal) * 100) : 0
+  const readinessTotal = safetyTotal
+  const readinessPct = readinessTotal > 0 ? Math.round((safetyOk / readinessTotal) * 100) : 0
 
   const tankMap = new Map<string, TankDatum>()
   for (const handover of weekHandovers) {
@@ -351,7 +337,7 @@ export default async function DashboardPage() {
         <StatCard
           label="Kesiapan Alat"
           value={readinessTotal > 0 ? `${readinessPct}%` : "—"}
-          helper={readinessTotal > 0 ? `${criticalOk + safetyOk}/${readinessTotal} item siap` : "Belum ada data peralatan"}
+          helper={readinessTotal > 0 ? `${safetyOk}/${readinessTotal} item safety siap` : "Belum ada data perlengkapan safety"}
           icon={ShieldCheck}
           accent="bg-indigo-50 text-indigo-600"
           bar="bg-indigo-500"
@@ -447,8 +433,8 @@ export default async function DashboardPage() {
         <Card className="p-4 sm:p-5">
           <div className="mb-4 flex items-start justify-between gap-3">
             <div>
-              <h2 className="text-sm font-semibold">Kesiapan Peralatan</h2>
-              <p className="mt-0.5 text-xs text-muted-foreground">Critical equipment & safety tools · 7 hari</p>
+              <h2 className="text-sm font-semibold">Kesiapan Perlengkapan Safety</h2>
+              <p className="mt-0.5 text-xs text-muted-foreground">Safety tools · 7 hari</p>
             </div>
             <span
               className={`shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${
@@ -461,7 +447,6 @@ export default async function DashboardPage() {
             </span>
           </div>
           <div className="space-y-4">
-            <ReadinessRow label="Critical equipment" ok={criticalOk} total={criticalTotal} color="bg-indigo-500" />
             <ReadinessRow label="Safety tools" ok={safetyOk} total={safetyTotal} color="bg-emerald-500" />
           </div>
           {equipmentIssues.length > 0 ? (

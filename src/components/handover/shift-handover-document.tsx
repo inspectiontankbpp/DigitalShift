@@ -1,7 +1,7 @@
 "use client"
 
 import React from "react"
-import { DEFAULT_MENGETAHUI_JABATAN, OperationalData } from "@/lib/handover-types"
+import { ATG_HOUR_FIELDS, DEFAULT_MENGETAHUI_JABATAN, OperationalData } from "@/lib/handover-types"
 
 function formatTimeDisplay(value: unknown): string {
   const text = String(value ?? "").trim()
@@ -53,8 +53,8 @@ export function ShiftHandoverDocument({ handover, activities = [] }: ShiftHandov
 
   const tankLevels = opData.tankLevels || []
   const qcChecks = opData.qcChecks || []
-  const criticalEq = opData.criticalEquipment || []
   const safetyTools = opData.safetyTools || []
+  const atgMonitoring = opData.atgMonitoring || []
   const transferRequests = opData.transferRequests || []
   const receivingTanks = opData.receivingTanks || []
   const penimbunanTanks = opData.penimbunanTanks || []
@@ -69,10 +69,6 @@ export function ShiftHandoverDocument({ handover, activities = [] }: ShiftHandov
       spvJabatan: DEFAULT_MENGETAHUI_JABATAN.spv,
     }
   }
-
-  const criticalPenerimaan = criticalEq.filter(item => item.kategori === "Penerimaan")
-  const criticalPenimbunan = criticalEq.filter(item => item.kategori === "Penimbunan")
-  const criticalPenyaluran = criticalEq.filter(item => item.kategori === "Penyaluran")
 
   return (
     <div className="w-full max-w-4xl mx-auto bg-white text-black font-sans p-6 border shadow-sm print:shadow-none print:p-0 print:border-none print:max-w-none print:mx-0 text-xs sm:text-sm">
@@ -230,70 +226,6 @@ export function ShiftHandoverDocument({ handover, activities = [] }: ShiftHandov
         </table>
       </div>
 
-      {/* Pemeriksaan Peralatan Operasi Kritikal */}
-      <div className="mb-4 page-break-inside-avoid">
-        <div className="font-bold text-xs bg-gray-200 border border-black p-1.5 border-b-0">
-          Pemeriksaan Peralatan Operasi Kritikal
-        </div>
-        <table className="w-full border-collapse border border-black text-xs">
-          <thead>
-            <tr className="bg-gray-100 font-bold text-center">
-              <th className="border border-black p-1.5 w-28 text-left">Kategori</th>
-              <th className="border border-black p-1.5 text-left">Nama Peralatan</th>
-              <th className="border border-black p-1.5 w-16">Status</th>
-              <th className="border border-black p-1.5 w-24">Kondisi</th>
-              <th className="border border-black p-1.5 text-left">Keterangan</th>
-            </tr>
-          </thead>
-          <tbody>
-            {/* Penerimaan */}
-            {criticalPenerimaan.map((item, idx) => (
-              <tr key={`pen-${idx}`}>
-                {idx === 0 && (
-                  <td rowSpan={criticalPenerimaan.length} className="border border-black p-1.5 font-bold align-top bg-gray-50">
-                    Penerimaan
-                  </td>
-                )}
-                <td className="border border-black p-1.5">{item.namaPeralatan}</td>
-                <td className="border border-black p-1.5 text-center font-semibold">{item.status}</td>
-                <td className="border border-black p-1.5 text-center">{item.kondisi}</td>
-                <td className="border border-black p-1.5">{item.keterangan || "-"}</td>
-              </tr>
-            ))}
-
-            {/* Penimbunan */}
-            {criticalPenimbunan.map((item, idx) => (
-              <tr key={`timb-${idx}`}>
-                {idx === 0 && (
-                  <td rowSpan={criticalPenimbunan.length} className="border border-black p-1.5 font-bold align-top bg-gray-50">
-                    Penimbunan
-                  </td>
-                )}
-                <td className="border border-black p-1.5">{item.namaPeralatan}</td>
-                <td className="border border-black p-1.5 text-center font-semibold">{item.status}</td>
-                <td className="border border-black p-1.5 text-center">{item.kondisi}</td>
-                <td className="border border-black p-1.5">{item.keterangan || "-"}</td>
-              </tr>
-            ))}
-
-            {/* Penyaluran */}
-            {criticalPenyaluran.map((item, idx) => (
-              <tr key={`sal-${idx}`}>
-                {idx === 0 && (
-                  <td rowSpan={criticalPenyaluran.length} className="border border-black p-1.5 font-bold align-top bg-gray-50">
-                    Penyaluran
-                  </td>
-                )}
-                <td className="border border-black p-1.5">{item.namaPeralatan}</td>
-                <td className="border border-black p-1.5 text-center font-semibold">{item.status}</td>
-                <td className="border border-black p-1.5 text-center">{item.kondisi}</td>
-                <td className="border border-black p-1.5">{item.keterangan || "-"}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
       {/* Grid 2 Kolom: Checklist Safety Tools & Permintaan Transfer */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4 page-break-inside-avoid">
           {/* Safety & Work Tools */}
@@ -357,6 +289,47 @@ export function ShiftHandoverDocument({ handover, activities = [] }: ShiftHandov
             </tbody>
           </table>
         </div>
+      </div>
+
+      {/* Monitoring Level ATG */}
+      <div className="mb-4 page-break-inside-avoid">
+        <div className="font-bold text-xs bg-gray-200 border border-black p-1.5 border-b-0">
+          Monitoring Level ATG
+        </div>
+        <table className="w-full border-collapse border border-black text-xs">
+          <thead>
+            <tr className="bg-gray-100 font-bold text-center">
+              <th className="border border-black p-1.5 w-16">No Tangki</th>
+              <th className="border border-black p-1.5 text-left">Produk</th>
+              {ATG_HOUR_FIELDS.map((field, index) => (
+                <th key={field} className="border border-black p-1.5">
+                  Jam {index + 1}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {atgMonitoring.length > 0 ? (
+              atgMonitoring.map((row, idx) => (
+                <tr key={row.id || idx}>
+                  <td className="border border-black p-1.5 text-center">{row.noTangki || "-"}</td>
+                  <td className="border border-black p-1.5 font-medium">{row.produk || "-"}</td>
+                  {ATG_HOUR_FIELDS.map((field) => (
+                    <td key={field} className="border border-black p-1.5 text-center">
+                      {row[field] || "-"}
+                    </td>
+                  ))}
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td colSpan={10} className="border border-black p-4 text-center text-gray-400 italic">
+                  Tidak ada data monitoring level ATG
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
       </div>
 
       {/* Tangki Penerimaan */}

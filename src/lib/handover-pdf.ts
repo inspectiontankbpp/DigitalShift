@@ -1,5 +1,5 @@
 import { jsPDF } from "jspdf"
-import { DEFAULT_MENGETAHUI_JABATAN, type OperationalData } from "@/lib/handover-types"
+import { ATG_HOUR_FIELDS, DEFAULT_MENGETAHUI_JABATAN, type OperationalData } from "@/lib/handover-types"
 import { parseDateValue } from "@/lib/format"
 
 interface PdfHandover {
@@ -45,7 +45,6 @@ const BODY_SIZE = 7.5
 const TITLE_BAND = 6
 const HEADER_FILL: [number, number, number] = [243, 244, 246]
 const SECTION_FILL: [number, number, number] = [229, 231, 235]
-const GROUP_FILL: [number, number, number] = [249, 250, 251]
 const EMPTY_GRAY: [number, number, number] = [156, 163, 175]
 
 const DAYS = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"]
@@ -460,81 +459,6 @@ export async function renderHandoverPdf(
     { title: "Pemeriksaan Quality Control", emptyText: "Belum ada data QC" }
   )
 
-  // Critical equipment (grouped by category, like the document)
-  const criticalColumns: Column[] = [
-    { header: "Kategori", width: 25, align: "left" },
-    { header: "Nama Peralatan", width: 70, align: "left" },
-    { header: "Status", width: 16, align: "center" },
-    { header: "Kondisi", width: 24, align: "center" },
-    { header: "Keterangan", width: CONTENT_WIDTH - 25 - 70 - 16 - 24, align: "left" },
-  ]
-  const restCriticalColumns = criticalColumns.slice(1)
-  const criticalItems = op.criticalEquipment || []
-  const groups = [
-    { name: "Penerimaan", rows: criticalItems.filter((item) => item.kategori === "Penerimaan") },
-    { name: "Penimbunan", rows: criticalItems.filter((item) => item.kategori === "Penimbunan") },
-    { name: "Penyaluran", rows: criticalItems.filter((item) => item.kategori === "Penyaluran") },
-  ].filter((group) => group.rows.length > 0)
-
-  if (groups.length === 0) {
-    renderTable(criticalColumns, [], { title: "Pemeriksaan Peralatan Operasi Kritikal", emptyText: "Belum ada data peralatan kritikal" })
-  } else {
-    const criticalHeaderLines = prepareCells(criticalColumns, criticalColumns.map((column) => column.header), true)
-    const criticalHeaderHeight = rowHeight(criticalHeaderLines)
-    const preparedGroups = groups.map((group) => ({
-      name: group.name,
-      rows: group.rows.map((item) => ({
-        cellLines: prepareCells(restCriticalColumns, [
-          item.namaPeralatan || "-",
-          [{ text: item.status || "-", bold: true }],
-          item.kondisi || "-",
-          item.keterangan || "-",
-        ], false),
-      })),
-    }))
-    const groupsHeight = preparedGroups.reduce(
-      (sum, group) => sum + group.rows.reduce((rowSum, row) => rowSum + rowHeight(row.cellLines), 0),
-      0
-    )
-    const blockHeight = TITLE_BAND + criticalHeaderHeight + groupsHeight + 3
-
-    if (blockHeight > pageBottom - MARGIN) {
-      renderTable(
-        criticalColumns,
-        criticalItems.map((item) => [
-          item.kategori || "-",
-          item.namaPeralatan || "-",
-          [{ text: item.status || "-", bold: true }],
-          item.kondisi || "-",
-          item.keterangan || "-",
-        ]),
-        { title: "Pemeriksaan Peralatan Operasi Kritikal" }
-      )
-    } else {
-      ensure(blockHeight)
-      drawTitleBand("Pemeriksaan Peralatan Operasi Kritikal")
-      drawCellsAt(MARGIN, y, criticalColumns, criticalHeaderLines, 0, lineCount(criticalHeaderLines), HEADER_FILL)
-      y += criticalHeaderHeight
-
-      preparedGroups.forEach((group) => {
-        const groupHeight = group.rows.reduce((sum, row) => sum + rowHeight(row.cellLines), 0)
-        const groupTop = y
-        doc.setFillColor(GROUP_FILL[0], GROUP_FILL[1], GROUP_FILL[2])
-        doc.rect(MARGIN, groupTop, criticalColumns[0].width, groupHeight, "F")
-        doc.rect(MARGIN, groupTop, criticalColumns[0].width, groupHeight)
-        setFont(true)
-        doc.text(group.name, MARGIN + PAD_X, groupTop + PAD_Y + LINE_HEIGHT - 0.9)
-
-        group.rows.forEach((row) => {
-          const height = rowHeight(row.cellLines)
-          drawCellsAt(MARGIN + criticalColumns[0].width, y, restCriticalColumns, row.cellLines, 0, lineCount(row.cellLines))
-          y += height
-        })
-      })
-      y += 3
-    }
-  }
-
   // Safety tools + transfer requests side by side
   const gap = 4
   const halfWidth = (CONTENT_WIDTH - gap) / 2
@@ -585,6 +509,27 @@ export async function renderHandoverPdf(
     renderTable(safetyColumns, safetyRows, safetyOptions)
     renderTable(transferColumns, transferRows, transferOptions)
   }
+
+  // Monitoring Level ATG
+  const atgJamWidth = (CONTENT_WIDTH - 16 - 36) / ATG_HOUR_FIELDS.length
+  const atgColumns: Column[] = [
+    { header: "No Tangki", width: 16, align: "center" },
+    { header: "Produk", width: 36, align: "left" },
+    ...ATG_HOUR_FIELDS.map((_, index) => ({
+      header: `Jam ${index + 1}`,
+      width: atgJamWidth,
+      align: "center" as const,
+    })),
+  ]
+  renderTable(
+    atgColumns,
+    (op.atgMonitoring || []).map((row) => [
+      row.noTangki || "-",
+      row.produk || "-",
+      ...ATG_HOUR_FIELDS.map((field) => row[field] || "-"),
+    ]),
+    { title: "Monitoring Level ATG", emptyText: "Tidak ada data monitoring level ATG" }
+  )
 
   // Receiving tanks
   const receivingColumns: Column[] = [

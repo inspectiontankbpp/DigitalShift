@@ -135,13 +135,14 @@ Form client-side untuk membuat handover baru:
 - Data yang diisi:
   - Level dan water tangki
   - Pemeriksaan QC
-  - Peralatan operasi kritikal (Penerimaan, Penimbunan, Penyaluran)
   - Checklist safety tools
+  - Monitoring level ATG (No Tangki, Produk, Jam 1-Jam 8)
   - Permintaan transfer tangki
   - Tim yang menyerahkan/menerima/mengetahui
   - Bagian Mengetahui (jabatan dan nama Danru/SPV) diisi manual dan dapat diubah sesuai petugas yang hadir
   - Log kegiatan
 - Nomor tangki memakai dropdown dari `tank_products`; produk terisi otomatis.
+- Monitoring Level ATG memiliki tombol isi otomatis tangki 1-14; nilai Jam 1-Jam 8 diisi manual.
 - Tangki penerimaan mencatat No. Roas, Tangki RU, serta waktu start, switch, dan stop.
 - Tangki penimbunan dan penyaluran mencatat No. Tangki, Produk, MOV-OUT, MOV-IN, VALVE MANUAL-OUT, VALVE MANUAL-IN, dan Keterangan.
 - Input jam memakai time picker native. Aktivitas dan level tangki baru otomatis terisi jam sekarang.
@@ -408,15 +409,6 @@ Hanya supervisor yang dapat membaca audit trail.
       "visual": "",
       "density": "",
       "temperatur": "",
-      "keterangan": ""
-    }
-  ],
-  "criticalEquipment": [
-    {
-      "kategori": "Penerimaan",
-      "namaPeralatan": "MOV",
-      "status": "OK",
-      "kondisi": "Berfungsi",
       "keterangan": ""
     }
   ],
