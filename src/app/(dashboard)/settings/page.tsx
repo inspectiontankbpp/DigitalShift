@@ -254,9 +254,8 @@ export default function SettingsPage() {
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
               <CardTitle>{tabs.find((t) => t.id === activeTab)?.label}</CardTitle>
-              <Button size="sm" onClick={() => { setEditItem({}); setFormData({}) }}>
-                <Plus className="h-4 w-4 mr-1" />
-                Add
+              <Button size="sm" onClick={() => { setEditItem({}); setFormData(activeTab === "shifts" ? { shift_type: "normal" } : {}) }}>
+                <Plus className="h-4 w-4 mr-1" /> Add
               </Button>
             </CardHeader>
             <CardContent>
@@ -333,6 +332,17 @@ export default function SettingsPage() {
                             onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                           />
                         </div>
+                        <div className="space-y-1">
+                          <Label>Pola Shift</Label>
+                          <select
+                            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                            value={String(formData.shift_type ?? "normal")}
+                            onChange={(e) => setFormData({ ...formData, shift_type: e.target.value })}
+                          >
+                            <option value="normal">Normal (3 Shift)</option>
+                            <option value="abnormal">Abnormal (2 Shift)</option>
+                          </select>
+                        </div>
                       </>
                     )}
                     {activeTab === "tanks" && (
@@ -405,6 +415,10 @@ export default function SettingsPage() {
                         {activeTab === "tanks" ? (
                           <Badge variant={item.is_active ? "outline" : "secondary"} className="mt-1">
                             {item.is_active ? "Aktif" : "Nonaktif"}
+                          </Badge>
+                        ) : activeTab === "shifts" ? (
+                          <Badge variant="outline" className="mt-1">
+                            {item.shift_type === "abnormal" ? "Abnormal (2 Shift)" : "Normal (3 Shift)"}
                           </Badge>
                         ) : item.role ? (
                           <Badge variant="outline" className="mt-1">{String(item.role)}</Badge>

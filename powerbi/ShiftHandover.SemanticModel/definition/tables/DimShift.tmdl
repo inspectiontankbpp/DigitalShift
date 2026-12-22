@@ -24,6 +24,11 @@ table DimShift
 		lineageTag: 14ffea9f-522b-44af-a854-9b68965e8b4e
 		sourceColumn: end_time
 
+	column shift_type
+		dataType: string
+		lineageTag: 0ce639c5-5edf-43ab-a82b-d7778743112d
+		sourceColumn: shift_type
+
 	partition DimShift = m
 		mode: directQuery
 		source =

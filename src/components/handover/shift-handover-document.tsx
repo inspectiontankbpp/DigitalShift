@@ -11,6 +11,15 @@ function formatTimeDisplay(value: unknown): string {
   return `${match[1].padStart(2, "0")}:${match[2]}`
 }
 
+function normalizeShiftName(raw: string) {
+  if (/pagi\s*[-/]?\s*sore/i.test(raw)) return "Pagi - Sore"
+  if (/sore\s*[-/]?\s*malam/i.test(raw)) return "Sore - Malam"
+  if (/pagi|regu\s*1|regu1/i.test(raw)) return "Pagi"
+  if (/malam|regu\s*3|regu3/i.test(raw)) return "Malam"
+  if (/sore|siang|regu\s*2|regu2/i.test(raw)) return "Sore"
+  return raw
+}
+
 interface ShiftHandoverDocumentProps {
   handover: {
     form_number?: string
@@ -42,14 +51,11 @@ export function ShiftHandoverDocument({ handover, activities = [] }: ShiftHandov
   const formattedDayDate = `${days[dateObj.getDay()]} / ${dateObj.getDate()} ${months[dateObj.getMonth()]} ${dateObj.getFullYear()}`
 
   const rawShiftName = opData.reguShift || handover.shifts?.name || "Sore"
-  const shiftName = /pagi|regu\s*1|regu1/i.test(rawShiftName)
-    ? "Pagi"
-    : /malam|regu\s*3|regu3/i.test(rawShiftName)
-      ? "Malam"
-      : /sore|siang|regu\s*2|regu2/i.test(rawShiftName)
-        ? "Sore"
-        : rawShiftName
+  const shiftName = normalizeShiftName(rawShiftName)
   const jamShift = opData.jamShift?.trim() || "-"
+  const kondisiOperasional = String(handover.kondisi_operasional || "normal").toLowerCase() === "abnormal"
+    ? "Abnormal"
+    : "Normal"
 
   const tankLevels = opData.tankLevels || []
   const qcChecks = opData.qcChecks || []
@@ -93,6 +99,10 @@ export function ShiftHandoverDocument({ handover, activities = [] }: ShiftHandov
           <tr>
             <td className="border border-black p-2 font-bold bg-gray-100 w-1/4">Hari / tanggal</td>
             <td className="border border-black p-2">{formattedDayDate}</td>
+          </tr>
+          <tr>
+            <td className="border border-black p-2 font-bold bg-gray-100">Kondisi Operasional</td>
+            <td className="border border-black p-2">{kondisiOperasional}</td>
           </tr>
           <tr>
             <td className="border border-black p-2 font-bold bg-gray-100">Regu Shift</td>

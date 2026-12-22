@@ -250,3 +250,51 @@ relationship AtgMonitoringFact_no_tanki_normalized_DimTank
 	fromColumn: AtgMonitoringFact.no_tanki_normalized
 	toColumn: DimTank.no_tanki_key
 
+relationship DimHandover_HandoverFact
+	fromColumn: HandoverFact.handover_id
+	toColumn: DimHandover.handover_id
+
+relationship DimHandover_ActivityFact
+	fromColumn: ActivityFact.handover_id
+	toColumn: DimHandover.handover_id
+
+relationship DimHandover_ApprovalFact
+	fromColumn: ApprovalFact.handover_id
+	toColumn: DimHandover.handover_id
+
+relationship DimHandover_OutstandingJobFact
+	fromColumn: OutstandingJobFact.handover_id
+	toColumn: DimHandover.handover_id
+
+relationship DimHandover_TankLevelFact
+	fromColumn: TankLevelFact.handover_id
+	toColumn: DimHandover.handover_id
+
+relationship DimHandover_QCFact
+	fromColumn: QCFact.handover_id
+	toColumn: DimHandover.handover_id
+
+relationship DimHandover_CriticalEquipmentFact
+	fromColumn: CriticalEquipmentFact.handover_id
+	toColumn: DimHandover.handover_id
+
+relationship DimHandover_SafetyToolFact
+	fromColumn: SafetyToolFact.handover_id
+	toColumn: DimHandover.handover_id
+
+relationship DimHandover_TransferRequestFact
+	fromColumn: TransferRequestFact.handover_id
+	toColumn: DimHandover.handover_id
+
+relationship DimHandover_ReceivingTankFact
+	fromColumn: ReceivingTankFact.handover_id
+	toColumn: DimHandover.handover_id
+
+relationship DimHandover_TankOperationFact
+	fromColumn: TankOperationFact.handover_id
+	toColumn: DimHandover.handover_id
+
+relationship DimHandover_AtgMonitoringFact
+	fromColumn: AtgMonitoringFact.handover_id
+	toColumn: DimHandover.handover_id
+

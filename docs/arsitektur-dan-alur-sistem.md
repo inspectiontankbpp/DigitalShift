@@ -129,7 +129,7 @@ Middleware memblokir operator dari `/dashboard` dan `/settings`. Halaman `/repor
 Form client-side untuk membuat handover baru:
 
 - Tanggal default hari ini dan dapat diubah manual.
-- Shift/regu diambil dari tabel `shifts` yang aktif.
+- Shift/regu diambil dari tabel `shifts` yang aktif dan difilter berdasarkan pola shift (`normal` 3 shift atau `abnormal` 2 shift).
 - Jam shift diisi manual pada formulir handover.
 - Form number dibuat otomatis: `SH-YYYYMMDD-NNN` dengan 3 digit acak.
 - Data yang diisi:
@@ -254,7 +254,7 @@ Operator tidak dapat membuka halaman ini.
 Hanya supervisor. Berisi tab:
 
 - **Users**: tambah user lewat Edge Function `create-user`, edit profil, dan ganti password user (supervisor atau operator) lewat Edge Function `change-user-password`.
-- **Shifts**: CRUD `shifts` (nama; jam shift diisi manual di form handover).
+- **Shifts**: CRUD `shifts` (nama dan pola Normal/Abnormal; jam shift diisi manual di form handover).
 - **Tanks**: CRUD `tank_products` (no. tangki, produk, urutan, status aktif).
 
 Tambah user memanggil Edge Function `create-user` yang memverifikasi caller sebagai supervisor, membuat akun Supabase Auth dengan Admin API, lalu memastikan baris `profiles` cocok. Trigger `handle_new_user` juga membuat profil awal dari metadata. Kolom password pada form edit memanggil `change-user-password` untuk memakai Admin API. Tab Tanks mengelola master `tank_products`; hanya tangki aktif yang muncul di form handover.
@@ -309,6 +309,7 @@ Catatan:
 |---|---|
 | `id` | UUID |
 | `name` | Nama shift/regu |
+| `shift_type` | `normal` (3 shift: Pagi, Sore, Malam) atau `abnormal` (2 shift: Pagi - Sore, Sore - Malam) |
 | `start_time`, `end_time` | Legacy; tidak dipakai form dan boleh kosong (`time`) |
 | `is_active` | Hanya shift aktif yang dipakai form |
 | `slots` | JSONB; ada di DB, belum dipakai form saat ini |
@@ -324,7 +325,7 @@ Catatan:
 | `shift_id` | Relasi ke `shifts` |
 | `operator_id` | Relasi ke `profiles` |
 | `supervisor_id` | Diisi saat approve/reject |
-| `kondisi_operasional` | Kondisi operasional |
+| `kondisi_operasional` | Pola shift yang dipilih: `normal` (3 shift) atau `abnormal` (2 shift, opsional bila ada dinas/cuti) |
 | `kendala`, `safety_issue`, `catatan` | Catatan tambahan |
 | `status` | `draft`, `submitted`, `approved`, `rejected`, `reopened` |
 | `submitted_at` | Waktu submit |
@@ -636,10 +637,10 @@ Jika sinkronisasi dibutuhkan lagi, buat desain baru yang mempertimbangkan autent
 
 Power BI memakai jalur read-only terpisah dari aplikasi:
 
-- Schema `reporting` berisi 12 view fakta dan 12 view dimensi yang sudah mem-flatten `operational_data`, termasuk `atg_monitoring_fact` untuk Monitoring Level ATG.
+- Schema `reporting` berisi 12 view fakta dan 13 view dimensi yang sudah mem-flatten `operational_data`, termasuk `atg_monitoring_fact` untuk Monitoring Level ATG dan `dim_handover` untuk pencarian form lintas halaman.
 - Role `powerbi_reader` hanya mendapat `CONNECT`, `USAGE` schema `reporting`, dan `SELECT` ke view.
 - Power BI Desktop memakai DirectQuery ke view tersebut; data tetap live tanpa Power BI Service.
-- Proyek PBIP/TMDL siap pakai ada di `powerbi/`: model 12 dimensi + 12 fact + 63 relasi + 51 measure, serta laporan 6 halaman dan 61 visual.
+- Proyek PBIP/TMDL siap pakai ada di `powerbi/`: model 13 dimensi + 12 fact + 75 relasi + 51 measure, serta laporan 6 halaman dan 66 visual. Setiap halaman memiliki Input Slicer “Cari Handover”; Ringkasan Operasional juga memiliki slicer Pola Shift (Normal/Abnormal).
 - Menu `/powerbi` khusus supervisor menyediakan download `ShiftHandover.pbix` dari Supabase Storage private bucket `powerbi` lewat Route Handler `/api/powerbi/download`. Kredensial database tidak ditampilkan di aplikasi; bagikan lewat password manager.
 - Panduan koneksi, measures DAX, dan batasan ada di `docs/integrasi-power-bi.md`.
 

@@ -37,6 +37,46 @@ export interface TankProduct {
   is_active?: boolean
 }
 
+export type ShiftPattern = "normal" | "abnormal"
+
+export interface ShiftOption {
+  id: string
+  name: string
+  shift_type?: string | null
+}
+
+const SHIFT_ORDER = ["Pagi", "Sore", "Malam", "Pagi - Sore", "Sore - Malam"]
+
+const SHIFT_OPTIONS_FALLBACK: ShiftOption[] = [
+  { id: "regu1", name: "Pagi", shift_type: "normal" },
+  { id: "regu2", name: "Sore", shift_type: "normal" },
+  { id: "regu3", name: "Malam", shift_type: "normal" },
+  { id: "regu4", name: "Pagi - Sore", shift_type: "abnormal" },
+  { id: "regu5", name: "Sore - Malam", shift_type: "abnormal" },
+]
+
+export function isShiftPattern(value: unknown): value is ShiftPattern {
+  return value === "normal" || value === "abnormal"
+}
+
+export function getShiftOptions(options: ShiftOption[], pattern: ShiftPattern): ShiftOption[] {
+  const filtered = options.filter((option) => (option.shift_type || "normal") === pattern)
+  const source = filtered.length > 0
+    ? filtered
+    : SHIFT_OPTIONS_FALLBACK.filter((option) => option.shift_type === pattern)
+
+  return [...source].sort((a, b) => {
+    const aIndex = SHIFT_ORDER.indexOf(a.name)
+    const bIndex = SHIFT_ORDER.indexOf(b.name)
+    if (aIndex !== -1 || bIndex !== -1) {
+      if (aIndex === -1) return 1
+      if (bIndex === -1) return -1
+      return aIndex - bIndex
+    }
+    return a.name.localeCompare(b.name)
+  })
+}
+
 export function getTankProduct(products: TankProduct[], noTanki: string): string {
   const value = noTanki.trim()
   const direct = products.find((item) => item.no_tanki === value)

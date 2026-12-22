@@ -40,7 +40,11 @@ import {
   createAtgRow,
   createDefaultAtgRows,
   HandoverTeams,
-  OperationalData
+  OperationalData,
+  ShiftOption,
+  ShiftPattern,
+  getShiftOptions,
+  isShiftPattern
 } from "@/lib/handover-types"
 
 interface Activity {
@@ -48,17 +52,6 @@ interface Activity {
   waktu: string
   aktivitas: string
   subs: string[]
-}
-
-const REGU_OPTIONS_FALLBACK = [
-  { id: "regu1", name: "Pagi" },
-  { id: "regu2", name: "Sore" },
-  { id: "regu3", name: "Malam" },
-]
-
-interface ShiftOption {
-  id: string
-  name: string
 }
 
 export default function EditHandoverPage() {
@@ -77,6 +70,7 @@ export default function EditHandoverPage() {
   const [jamShift, setJamShift] = useState("")
   const [selectedShift, setSelectedShift] = useState("")
   const [shiftOptions, setShiftOptions] = useState<ShiftOption[]>([])
+  const [shiftPattern, setShiftPattern] = useState<ShiftPattern>("normal")
 
   const [tankLevels, setTankLevels] = useState<TankLevel[]>([])
   const [tankProducts, setTankProducts] = useState<TankProduct[]>([])
@@ -144,11 +138,31 @@ export default function EditHandoverPage() {
           return
         }
       }
-      if (handoverData.shift_id) setSelectedShift(String(handoverData.shift_id))
-
       const op: OperationalData = handoverData.operational_data || {}
+      const options = (shiftsData as ShiftOption[] | null) ?? []
+      const matchedShift = options.find((s) => s.id === handoverData.shift_id)
+        ?? options.find((s) => op.reguShift && s.name === op.reguShift)
+      const storedPattern = isShiftPattern(handoverData.kondisi_operasional) ? handoverData.kondisi_operasional : null
+      const pattern: ShiftPattern =
+        matchedShift?.shift_type === "abnormal" || storedPattern === "abnormal"
+          ? "abnormal"
+          : "normal"
+      setShiftPattern(pattern)
+
+      if (options.length > 0) {
+        const patternOptions = getShiftOptions(options, pattern)
+        const selectedOption = patternOptions.find((s) => s.id === (handoverData.shift_id || matchedShift?.id))
+          ?? patternOptions[0]
+        if (selectedOption) {
+          setSelectedShift(selectedOption.id)
+          setReguShift(selectedOption.name)
+        }
+      } else {
+        if (handoverData.shift_id) setSelectedShift(String(handoverData.shift_id))
+        if (op.reguShift) setReguShift(op.reguShift)
+      }
+
       if (handoverData.tanggal) setTanggal(String(handoverData.tanggal).split("T")[0])
-      if (op.reguShift) setReguShift(op.reguShift)
       if (op.jamShift) setJamShift(op.jamShift)
       if (op.tankLevels?.length) {
         setTankLevels(
@@ -230,15 +244,6 @@ export default function EditHandoverPage() {
         })
       }
 
-      // Fallback: if no shift_id stored, match by shift name
-      if (!handoverData.shift_id && op.reguShift && shiftsData?.length) {
-        const match = (shiftsData as ShiftOption[]).find((s) => s.name === op.reguShift)
-        if (match) {
-          setSelectedShift(match.id)
-          setReguShift(match.name)
-        }
-      }
-
       const { data: activitiesData } = await supabase
         .from("handover_activities")
         .select("*")
@@ -271,15 +276,23 @@ export default function EditHandoverPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params.id, router, supabase, user?.id, profile?.role])
 
-  const handleReguChange = (value: string) => {
-    const shift = shiftOptions.find((s) => s.id === value)
-    if (shift) {
-      setSelectedShift(shift.id)
-      setReguShift(shift.name)
-      return
+  const activeShiftOptions = getShiftOptions(shiftOptions, shiftPattern)
+
+  const handleShiftPatternChange = (value: string) => {
+    if (!isShiftPattern(value)) return
+    setShiftPattern(value)
+    const first = getShiftOptions(shiftOptions, value)[0]
+    if (first) {
+      setSelectedShift(first.id)
+      setReguShift(first.name)
     }
-    const fallback = REGU_OPTIONS_FALLBACK.find((r) => r.id === value)
-    if (fallback) setReguShift(fallback.name)
+  }
+
+  const handleReguChange = (value: string) => {
+    const shift = activeShiftOptions.find((s) => s.id === value)
+    if (!shift) return
+    setSelectedShift(shift.id)
+    setReguShift(shift.name)
   }
 
   const handleSave = async (status: string) => {
@@ -339,6 +352,7 @@ export default function EditHandoverPage() {
         .update({
           tanggal,
           shift_id: selectedShift || null,
+          kondisi_operasional: shiftPattern,
           operational_data: operationalData as unknown as Record<string, unknown>,
           updated_at: new Date().toISOString(),
           ...(handoverStatus !== "draft"
@@ -570,7 +584,7 @@ export default function EditHandoverPage() {
     status: handoverStatus || "draft",
     shifts: shiftOptions.find((s) => s.id === selectedShift),
     profiles: { full_name: profile?.full_name || "" },
-    kondisi_operasional: "normal",
+    kondisi_operasional: shiftPattern,
     operational_data: {
       reguShift,
       shiftName: reguShift,
@@ -648,7 +662,7 @@ export default function EditHandoverPage() {
       <form onSubmit={(e) => { e.preventDefault(); handleSave("submitted") }} onKeyDown={handleFormKeyDown} className="space-y-6">
         <Card className="p-0 overflow-hidden">
           <div className="bg-primary/5 p-4 border-b">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <div className="space-y-1">
                 <Label htmlFor="tanggal">Hari / Tanggal</Label>
                 <Input
@@ -662,25 +676,37 @@ export default function EditHandoverPage() {
                 </p>
               </div>
               <div className="space-y-1">
-                <Label>Regu Shift</Label>
-                <Select value={selectedShift} onValueChange={handleReguChange}>
-                  <SelectTrigger><SelectValue placeholder="Pilih regu" /></SelectTrigger>
+                <Label htmlFor="shiftPattern">Pola Shift</Label>
+                <Select value={shiftPattern} onValueChange={handleShiftPatternChange}>
+                  <SelectTrigger id="shiftPattern">
+                    <SelectValue placeholder="Pilih pola" />
+                  </SelectTrigger>
                   <SelectContent>
-                    {shiftOptions.length > 0 ? (
-                      shiftOptions.map((s) => (
-                        <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>
-                      ))
-                    ) : (
-                      REGU_OPTIONS_FALLBACK.map((r) => (
-                        <SelectItem key={r.id} value={r.id}>{r.name}</SelectItem>
-                      ))
-                    )}
+                    <SelectItem value="normal">Normal (3 Shift)</SelectItem>
+                    <SelectItem value="abnormal">Abnormal (2 Shift)</SelectItem>
+                  </SelectContent>
+                </Select>
+                <p className="text-xs text-muted-foreground">
+                  {shiftPattern === "abnormal"
+                    ? "2 shift: Pagi - Sore, Sore - Malam (opsional bila ada dinas/cuti)"
+                    : "3 shift: Pagi, Sore, Malam"}
+                </p>
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="reguShift">Regu Shift</Label>
+                <Select value={selectedShift} onValueChange={handleReguChange}>
+                  <SelectTrigger id="reguShift"><SelectValue placeholder="Pilih regu" /></SelectTrigger>
+                  <SelectContent>
+                    {activeShiftOptions.map((s) => (
+                      <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>
               <div className="space-y-1">
-                <Label>Jam Shift</Label>
+                <Label htmlFor="jamShift">Jam Shift</Label>
                 <Input
+                  id="jamShift"
                   value={jamShift}
                   onChange={(e) => setJamShift(e.target.value)}
                   placeholder="06:00 s/d 14:00"

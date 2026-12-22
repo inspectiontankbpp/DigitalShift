@@ -63,7 +63,7 @@ type OutstandingJob = {
   handover_id: string
 }
 
-type ShiftKey = "pagi" | "siang" | "malam" | "lainnya"
+type ShiftKey = "pagi" | "siang" | "malam" | "gabungan" | "lainnya"
 
 const statusMeta = [
   { key: "approved", label: "Disetujui", color: "#10b981", className: "bg-emerald-500" },
@@ -180,7 +180,7 @@ export default async function DashboardPage() {
   const todayDelta = todayCount - yesterdayTotal
   const todayDeltaLabel = todayDelta === 0 ? "sama vs kemarin" : `${todayDelta > 0 ? "+" : ""}${todayDelta} vs kemarin`
 
-  const shiftCounts: Record<ShiftKey, number> = { pagi: 0, siang: 0, malam: 0, lainnya: 0 }
+  const shiftCounts: Record<ShiftKey, number> = { pagi: 0, siang: 0, malam: 0, gabungan: 0, lainnya: 0 }
   for (const handover of weekHandovers) {
     shiftCounts[getShiftKey(handover.operational_data)] += 1
   }
@@ -188,6 +188,7 @@ export default async function DashboardPage() {
     { label: "Pagi", value: shiftCounts.pagi, color: "bg-amber-500" },
     { label: "Siang", value: shiftCounts.siang, color: "bg-sky-500" },
     { label: "Malam", value: shiftCounts.malam, color: "bg-indigo-500" },
+    ...(shiftCounts.gabungan > 0 ? [{ label: "Gabungan", value: shiftCounts.gabungan, color: "bg-violet-500" }] : []),
     ...(shiftCounts.lainnya > 0 ? [{ label: "Lainnya", value: shiftCounts.lainnya, color: "bg-slate-400" }] : []),
   ]
 
@@ -686,6 +687,7 @@ function getPriorityStyle(priority: string | null) {
 
 function getShiftKey(operational: OperationalData | null): ShiftKey {
   const raw = `${operational?.reguShift ?? ""} ${operational?.shiftName ?? ""}`.toLowerCase()
+  if ((raw.includes("pagi") && raw.includes("sore")) || (raw.includes("sore") && raw.includes("malam"))) return "gabungan"
   if (raw.includes("pagi") || raw.includes("regu1") || raw.includes("regu 1")) return "pagi"
   if (raw.includes("siang") || raw.includes("sore") || raw.includes("regu2") || raw.includes("regu 2")) return "siang"
   if (raw.includes("malam") || raw.includes("regu3") || raw.includes("regu 3")) return "malam"

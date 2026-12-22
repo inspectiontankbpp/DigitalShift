@@ -25,6 +25,7 @@ ref table DimJobStatus
 ref table DimPriority
 ref table DimProduct
 ref table DimTank
+ref table DimHandover
 ref table HandoverFact
 ref table ActivityFact
 ref table ApprovalFact

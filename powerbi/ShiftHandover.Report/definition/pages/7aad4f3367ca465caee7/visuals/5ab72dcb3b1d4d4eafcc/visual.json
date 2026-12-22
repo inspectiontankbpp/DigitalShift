@@ -1,16 +1,16 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
   "name": "5ab72dcb3b1d4d4eafcc",
   "position": {
-    "x": 1060,
-    "y": 16,
+    "x": 1040,
+    "y": 12,
     "z": 100,
-    "width": 196,
-    "height": 56,
+    "width": 216,
+    "height": 68,
     "tabOrder": 1
   },
   "visual": {
-    "visualType": "slicer",
+    "visualType": "textSlicer",
     "query": {
       "queryState": {
         "Values": {
@@ -20,14 +20,14 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "AtgMonitoringFact"
+                      "Entity": "DimHandover"
                     }
                   },
                   "Property": "form_number"
                 }
               },
-              "queryRef": "AtgMonitoringFact.form_number",
-              "nativeQueryRef": "Pilih Form",
+              "queryRef": "DimHandover.form_number",
+              "nativeQueryRef": "Cari Handover",
               "active": true
             }
           ]
@@ -48,7 +48,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Pilih Form'"
+                  "Value": "'Cari Handover'"
                 }
               }
             },

@@ -76,7 +76,7 @@ Yang dibuat:
   - `idle_in_transaction_session_timeout = 60s`
   - hanya `CONNECT` ke database dan `USAGE` schema `reporting`
   - hanya `SELECT` ke view `reporting`
-- 12 view fakta + 12 view dimensi.
+- 12 view fakta + 13 view dimensi.
 
 Snapshot data 22 Desember 2026 (jumlah berubah mengikuti data):
 
@@ -100,7 +100,8 @@ Snapshot data 22 Desember 2026 (jumlah berubah mengikuti data):
 | `reporting.dim_date` | 369 |
 | `reporting.dim_operator` | 2 |
 | `reporting.dim_supervisor` | 2 |
-| `reporting.dim_shift` | 3 |
+| `reporting.dim_shift` | 5 |
+| `reporting.dim_handover` | 77 |
 | `reporting.dim_regu` | 2 |
 | `reporting.dim_handover_status` | 5 |
 | `reporting.dim_approval_status` | 2 |
@@ -110,7 +111,7 @@ Snapshot data 22 Desember 2026 (jumlah berubah mengikuti data):
 | `reporting.dim_product` | 6 |
 | `reporting.dim_tank` | 14 |
 
-Catatan: `dim_date`, `dim_product`, dan `dim_tank` dibangun dari tabel `public` (migration 23) agar tidak menimbulkan cyclic reference di DirectQuery. `tank_level_fact` dapat berisi baris dengan `no_tanki` kosong jika ada entry tank level kosong di JSON; untuk visual tank, tambahkan filter `no_tanki is not null`.
+Catatan: `dim_date`, `dim_product`, dan `dim_tank` dibangun dari tabel `public` (migration 23) agar tidak menimbulkan cyclic reference di DirectQuery. `dim_shift` menyertakan `shift_type` (Normal/Abnormal), sedangkan `dim_handover` menyediakan `form_number` untuk pencarian handover lintas halaman. `tank_level_fact` dapat berisi baris dengan `no_tanki` kosong jika ada entry tank level kosong di JSON; untuk visual tank, tambahkan filter `no_tanki is not null`.
 
 ## 4. Keamanan
 
@@ -184,18 +185,20 @@ Jika project dipindahkan region atau connection string berubah, salin ulang dari
 Folder `powerbi/` sudah berisi proyek PBIP yang dibuat untuk schema `reporting`:
 
 - `ShiftHandover.pbip` — buka file ini di Power BI Desktop.
-- `ShiftHandover.SemanticModel/` — model DirectQuery dengan 12 dimensi, 12 fact, 63 relasi, dan 51 measure.
-- `ShiftHandover.Report/` — laporan PBIR dengan 6 halaman dan 61 visual:
-  - **Ringkasan Operasional** — KPI, tren handover, status, shift, tabel handover terbaru.
+- `ShiftHandover.SemanticModel/` — model DirectQuery dengan 13 dimensi, 12 fact, 75 relasi, dan 51 measure.
+- `ShiftHandover.Report/` — laporan PBIR dengan 6 halaman dan 66 visual:
+  - **Ringkasan Operasional** — KPI, tren handover, status, shift, pola shift, tabel handover terbaru.
   - **Tangki Penerimaan** — total tangki, estimasi volume penerimaan, sebaran per produk, detail per handover.
-  - **Tangki Penimbunan & Penyaluran** — total operasi tangki, status MOV/valve manual, filter form, detail per handover.
-  - **Monitoring Level ATG** — KPI ATG, tren level per jam, rata-rata per tangki, filter form, detail Jam 1-Jam 8.
+  - **Tangki Penimbunan & Penyaluran** — total operasi tangki, status MOV/valve manual, filter jenis operasi, detail per handover.
+  - **Monitoring Level ATG** — KPI ATG, tren level per jam, rata-rata per tangki, detail Jam 1-Jam 8.
   - **Approval & Kepatuhan** — approval rate, waktu keputusan, approval per supervisor, riwayat keputusan.
   - **Aset & Keselamatan** — critical equipment historis, safety tool, level tank, permintaan transfer.
 
+Setiap halaman memiliki **Input Slicer “Cari Handover”** yang terhubung ke `DimHandover[form_number]`, sehingga pencarian nomor form memfilter seluruh visual di halaman melalui relasi `handover_id`. Halaman **Ringkasan Operasional** juga memiliki slicer **Pola Shift** (`DimShift[shift_type]`: Normal/Abnormal).
+
 Saat pertama membuka, Power BI Desktop akan meminta kredensial PostgreSQL. Gunakan kredensial `powerbi_reader` di atas, lalu refresh. Setelah tampilan sesuai, simpan sebagai `.pbix` untuk dibagikan.
 
-Validasi yang sudah dilakukan: schema PBIP/PBIR tanpa error, serta seluruh referensi field di 61 visual cocok dengan model.
+Validasi yang sudah dilakukan: schema PBIP/PBIR tanpa error, serta seluruh referensi field di 66 visual cocok dengan model.
 
 ## 6. Model Data yang Disarankan
 
@@ -218,21 +221,22 @@ Gunakan view berikut sebagai tabel:
 
 ### 6.2 Relasi
 
-Buat relasi:
+Buat relasi dari dimensi pencarian `dim_handover` ke semua fact:
 
-- `handover_fact[handover_id]` 1 → * `approval_fact[handover_id]`
-- `handover_fact[handover_id]` 1 → * `activity_fact[handover_id]`
-- `handover_fact[handover_id]` 1 → * `outstanding_job_fact[handover_id]`
-- `handover_fact[handover_id]` 1 → * `tank_level_fact[handover_id]`
-- `handover_fact[handover_id]` 1 → * `qc_fact[handover_id]`
-- `handover_fact[handover_id]` 1 → * `critical_equipment_fact[handover_id]`
-- `handover_fact[handover_id]` 1 → * `safety_tool_fact[handover_id]`
-- `handover_fact[handover_id]` 1 → * `transfer_request_fact[handover_id]`
-- `handover_fact[handover_id]` 1 → * `receiving_tank_fact[handover_id]`
-- `handover_fact[handover_id]` 1 → * `tank_operation_fact[handover_id]`
-- `handover_fact[handover_id]` 1 → * `atg_monitoring_fact[handover_id]`
+- `dim_handover[handover_id]` 1 → * `handover_fact[handover_id]`
+- `dim_handover[handover_id]` 1 → * `approval_fact[handover_id]`
+- `dim_handover[handover_id]` 1 → * `activity_fact[handover_id]`
+- `dim_handover[handover_id]` 1 → * `outstanding_job_fact[handover_id]`
+- `dim_handover[handover_id]` 1 → * `tank_level_fact[handover_id]`
+- `dim_handover[handover_id]` 1 → * `qc_fact[handover_id]`
+- `dim_handover[handover_id]` 1 → * `critical_equipment_fact[handover_id]`
+- `dim_handover[handover_id]` 1 → * `safety_tool_fact[handover_id]`
+- `dim_handover[handover_id]` 1 → * `transfer_request_fact[handover_id]`
+- `dim_handover[handover_id]` 1 → * `receiving_tank_fact[handover_id]`
+- `dim_handover[handover_id]` 1 → * `tank_operation_fact[handover_id]`
+- `dim_handover[handover_id]` 1 → * `atg_monitoring_fact[handover_id]`
 
-Arah filter: satu arah dari `handover_fact` ke tabel fakta lain.
+Fact juga berelasi ke dimensi bersama `dim_date`, `dim_shift`, `dim_operator`, dan `dim_regu` dengan arah filter dari dimensi ke fact. Kolom `dim_handover[form_number]` dipakai oleh Input Slicer “Cari Handover”.
 
 ### 6.3 Tabel tanggal
 
@@ -282,13 +286,14 @@ CALCULATE (
 
 ## 8. Halaman Laporan
 
-PBIP sudah berisi lima halaman siap pakai.
+PBIP sudah berisi enam halaman siap pakai. Semua halaman memiliki Input Slicer **Cari Handover** di area atas untuk memfilter berdasarkan nomor form.
 
 ### Halaman 1 - Ringkasan Operasional
 
-- KPI: Total Handover, Approved, Pending, Approval Rate, Reopen Rate.
-- Tren handover per hari/bulan.
+- KPI: Total Handover, Open Job, Approval Rate, Data Completeness.
+- Tren handover per bulan.
 - Distribusi status dan shift/regu.
+- Filter tahun, shift, regu, status, pola shift (Normal/Abnormal), dan pencarian handover.
 - Tabel handover terbaru.
 
 ### Halaman 2 - Tangki Penerimaan
@@ -296,27 +301,36 @@ PBIP sudah berisi lima halaman siap pakai.
 - Total tangki penerimaan dan estimasi volume (KL).
 - Sebaran penerimaan per produk.
 - Tabel detail per handover: nomor tangki, produk, estimasi KL, jam, keterangan.
-- Filter tahun.
+- Filter tahun dan pencarian handover.
 
 ### Halaman 3 - Tangki Penimbunan & Penyaluran
 
 - Total tangki penimbunan, penyaluran, dan total operasi tangki.
-- Filter jenis operasi dan pilih form handover.
+- Filter jenis operasi dan pencarian handover.
 - Tabel detail: nomor tangki, produk, MOV-OUT, MOV-IN, VALVE MANUAL-OUT, VALVE MANUAL-IN, dan keterangan.
 
-### Halaman 4 - Approval & Kepatuhan
+### Halaman 4 - Monitoring Level ATG
+
+- KPI total baris/tangki/form ATG dan rata-rata level.
+- Tren rata-rata level per jam dan per tangki.
+- Tabel detail Jam 1-Jam 8.
+- Pencarian handover.
+
+### Halaman 5 - Approval & Kepatuhan
 
 - Approval rate dan waktu keputusan.
 - SLA 60 menit.
-- Tren approval per supervisor.
-- Tabel approval lambat.
+- Tren approval per bulan/supervisor.
+- Tabel riwayat keputusan approval.
+- Filter tahun dan pencarian handover.
 
-### Halaman 5 - Aset & Keselamatan
+### Halaman 6 - Aset & Keselamatan
 
 - Safety Issue Rate dan Critical Equipment Issue Rate.
 - Safety Tool Issue Rate.
-- Tabel equipment/tool bermasalah.
-- Ringkasan QC (density/temperature) bila data tersedia.
+- Tren level tank dan permintaan transfer.
+- Tabel permintaan transfer.
+- Filter tahun dan pencarian handover.
 
 ### Pengembangan berikutnya (opsional)
 

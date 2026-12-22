@@ -8,6 +8,7 @@ interface PdfHandover {
   status?: string
   shifts?: { name?: string } | null
   profiles?: { full_name?: string } | null
+  kondisi_operasional?: string | null
   catatan?: string | null
   operational_data?: OperationalData | null
 }
@@ -68,6 +69,8 @@ function longDate(value?: string) {
 }
 
 function normalizeShiftName(raw: string) {
+  if (/pagi\s*[-/]?\s*sore/i.test(raw)) return "Pagi - Sore"
+  if (/sore\s*[-/]?\s*malam/i.test(raw)) return "Sore - Malam"
   if (/pagi|regu\s*1|regu1/i.test(raw)) return "Pagi"
   if (/malam|regu\s*3|regu3/i.test(raw)) return "Malam"
   if (/sore|siang|regu\s*2|regu2/i.test(raw)) return "Sore"
@@ -122,6 +125,9 @@ export async function renderHandoverPdf(
   const rawShift = op.reguShift || handover.shifts?.name || "Sore"
   const shiftName = normalizeShiftName(rawShift)
   const jamShift = op.jamShift?.trim() || "-"
+  const kondisiOperasional = String(handover.kondisi_operasional || "normal").toLowerCase() === "abnormal"
+    ? "Abnormal"
+    : "Normal"
 
   const teams = op.teams || {
     yangMenyerahkan: { danru: handover.profiles?.full_name || "", anggota1: "", anggota2: "" },
@@ -379,6 +385,7 @@ export async function renderHandoverPdf(
   const valueWidth = CONTENT_WIDTH - labelWidth
   const metaRows: Array<[string, string]> = [
     ["Hari / tanggal", longDate(handover.tanggal)],
+    ["Kondisi Operasional", kondisiOperasional],
     ["Regu Shift", shiftName],
     ["Jam Shift", jamShift],
   ]

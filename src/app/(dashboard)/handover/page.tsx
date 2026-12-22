@@ -41,7 +41,11 @@ import {
   createAtgRow,
   createDefaultAtgRows,
   HandoverTeams,
-  OperationalData
+  OperationalData,
+  ShiftOption,
+  ShiftPattern,
+  getShiftOptions,
+  isShiftPattern
 } from "@/lib/handover-types"
 
 interface Activity {
@@ -49,17 +53,6 @@ interface Activity {
   waktu: string
   aktivitas: string
   subs: string[]
-}
-
-const REGU_OPTIONS_FALLBACK = [
-  { id: "regu1", name: "Pagi" },
-  { id: "regu2", name: "Sore" },
-  { id: "regu3", name: "Malam" },
-]
-
-interface ShiftOption {
-  id: string
-  name: string
 }
 
 export default function HandoverFormPage() {
@@ -70,8 +63,8 @@ export default function HandoverFormPage() {
 
   const [selectedShift, setSelectedShift] = useState("")
   const [shiftOptions, setShiftOptions] = useState<ShiftOption[]>([])
+  const [shiftPattern, setShiftPattern] = useState<ShiftPattern>("normal")
   const [tanggal, setTanggal] = useState(getLocalDateKey())
-  const [kondisiOperasional] = useState("normal")
   const [submitting, setSubmitting] = useState(false)
   const [pendingHandover, setPendingHandover] = useState<{ id: string; form_number: string; status: string } | null>(null)
   const submittingRef = useRef(false)
@@ -114,10 +107,13 @@ export default function HandoverFormPage() {
         .eq("is_active", true)
         .order("name")
       if (shiftsData && shiftsData.length > 0) {
-        setShiftOptions(shiftsData as ShiftOption[])
-        const first = shiftsData[0] as ShiftOption
-        setSelectedShift(first.id)
-        setReguShift(first.name)
+        const options = shiftsData as ShiftOption[]
+        setShiftOptions(options)
+        const first = getShiftOptions(options, "normal")[0]
+        if (first) {
+          setSelectedShift(first.id)
+          setReguShift(first.name)
+        }
       }
 
       const { data: tankProductsData } = await supabase
@@ -340,13 +336,21 @@ export default function HandoverFormPage() {
     setAtgMonitoring((prev) => prev.filter((_, i) => i !== idx))
   }
 
-  const handleReguChange = (value: string) => {
-    const shift = shiftOptions.find((s) => s.id === value)
-    if (!shift) {
-      const fallback = REGU_OPTIONS_FALLBACK.find((r) => r.id === value)
-      if (fallback) setReguShift(fallback.name)
-      return
+  const activeShiftOptions = getShiftOptions(shiftOptions, shiftPattern)
+
+  const handleShiftPatternChange = (value: string) => {
+    if (!isShiftPattern(value)) return
+    setShiftPattern(value)
+    const first = getShiftOptions(shiftOptions, value)[0]
+    if (first) {
+      setSelectedShift(first.id)
+      setReguShift(first.name)
     }
+  }
+
+  const handleReguChange = (value: string) => {
+    const shift = activeShiftOptions.find((s) => s.id === value)
+    if (!shift) return
     setSelectedShift(shift.id)
     setReguShift(shift.name)
   }
@@ -405,7 +409,7 @@ export default function HandoverFormPage() {
           tanggal,
           shift_id: selectedShift,
           operator_id: user.id,
-          kondisi_operasional: kondisiOperasional,
+          kondisi_operasional: shiftPattern,
           status: "draft",
           operational_data: operationalData as unknown as Record<string, unknown>,
           submitted_at: null,
@@ -490,7 +494,7 @@ export default function HandoverFormPage() {
     status: "draft",
     shifts: shiftOptions.find((s) => s.id === selectedShift),
     profiles: { full_name: profile?.full_name || "" },
-    kondisi_operasional: kondisiOperasional,
+    kondisi_operasional: shiftPattern,
     operational_data: {
       reguShift,
       shiftName: reguShift,
@@ -578,7 +582,7 @@ export default function HandoverFormPage() {
         {/* Header - matches original form */}
         <Card className="p-0 overflow-hidden">
           <div className="bg-primary/5 p-4 border-b">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <div className="space-y-1">
                 <Label htmlFor="tanggal">Hari / Tanggal</Label>
                 <Input
@@ -592,25 +596,34 @@ export default function HandoverFormPage() {
                 </p>
               </div>
               <div className="space-y-1">
+                <Label htmlFor="shiftPattern">Pola Shift</Label>
+                <Select value={shiftPattern} onValueChange={handleShiftPatternChange}>
+                  <SelectTrigger id="shiftPattern">
+                    <SelectValue placeholder="Pilih pola" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="normal">Normal (3 Shift)</SelectItem>
+                    <SelectItem value="abnormal">Abnormal (2 Shift)</SelectItem>
+                  </SelectContent>
+                </Select>
+                <p className="text-xs text-muted-foreground">
+                  {shiftPattern === "abnormal"
+                    ? "2 shift: Pagi - Sore, Sore - Malam (opsional bila ada dinas/cuti)"
+                    : "3 shift: Pagi, Sore, Malam"}
+                </p>
+              </div>
+              <div className="space-y-1">
                 <Label htmlFor="reguShift">Regu Shift</Label>
                 <Select value={selectedShift} onValueChange={handleReguChange}>
-                  <SelectTrigger>
+                  <SelectTrigger id="reguShift">
                     <SelectValue placeholder="Pilih regu" />
                   </SelectTrigger>
                   <SelectContent>
-                    {shiftOptions.length > 0 ? (
-                      shiftOptions.map((s) => (
-                        <SelectItem key={s.id} value={s.id}>
-                          {s.name}
-                        </SelectItem>
-                      ))
-                    ) : (
-                      REGU_OPTIONS_FALLBACK.map((r) => (
-                        <SelectItem key={r.id} value={r.id}>
-                          {r.name}
-                        </SelectItem>
-                      ))
-                    )}
+                    {activeShiftOptions.map((s) => (
+                      <SelectItem key={s.id} value={s.id}>
+                        {s.name}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>

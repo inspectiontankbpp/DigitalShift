@@ -3,8 +3,8 @@
 Folder ini berisi proyek Power BI berbasis PBIP/TMDL dan aset pendukung.
 
 - `ShiftHandover.pbip` — shortcut proyek untuk dibuka di Power BI Desktop.
-- `ShiftHandover.SemanticModel/` — model DirectQuery: 12 dimensi, 12 fact, 63 relasi, 51 measure.
-- `ShiftHandover.Report/` — laporan PBIR: 6 halaman, 61 visual.
+- `ShiftHandover.SemanticModel/` — model DirectQuery: 13 dimensi, 12 fact, 75 relasi, 51 measure.
+- `ShiftHandover.Report/` — laporan PBIR: 6 halaman, 66 visual.
 - `measures.dax` — daftar 51 measure DAX yang dihasilkan dari semantic model.
 - Panduan lengkap: `../docs/integrasi-power-bi.md`.
 
@@ -43,11 +43,13 @@ Untuk menu download di aplikasi, unggah file ke Supabase Storage private bucket 
 
 Halaman laporan: **Ringkasan Operasional**, **Tangki Penerimaan**, **Tangki Penimbunan & Penyaluran**, **Monitoring Level ATG**, **Approval & Kepatuhan**, **Aset & Keselamatan**.
 
+Setiap halaman memiliki Input Slicer **Cari Handover** (`DimHandover[form_number]`) yang memfilter semua visual melalui relasi `handover_id`. Halaman Ringkasan Operasional juga memiliki slicer **Pola Shift** (`DimShift[shift_type]`: Normal/Abnormal).
+
 ## Validasi yang sudah dilakukan
 
 - Schema PBIP/PBIR: seluruh file JSON valid, 0 error.
 - TMDL: mengikuti pola tabel dan relasi yang ada; validasi penuh dilakukan saat membuka PBIP di Power BI Desktop.
-- Referensi laporan: 61 visual, semuanya cocok dengan tabel/kolom/measure di model.
+- Referensi laporan: 66 visual, semuanya cocok dengan tabel/kolom/measure di model.
 
 Catatan: gunakan session pooler di atas karena direct host hanya IPv6. Jangan memakai transaction pooler port `6543` untuk DirectQuery.
 
@@ -55,12 +57,12 @@ Catatan: gunakan session pooler di atas karena direct host hanya IPv6. Jangan me
 
 ### `EMAXCONNSESSION max clients reached ... pool_size: 15`
 
-DirectQuery membuka satu sesi per tabel. Model ini punya 22 tabel, sedangkan
+DirectQuery membuka satu sesi per tabel. Model ini punya 25 tabel, sedangkan
 session pooler Supabase membatasi client (default `pool_size` 15).
 
 Model sekarang memakai shared expression `SupabasePostgres` di `model.tmdl`.
 Semua partisi memakai `Source = SupabasePostgres`, sehingga Power BI melihatnya
-sebagai **satu data source** (bukan 22). Jika menambah tabel baru, jangan buat
+sebagai **satu data source** (bukan 25). Jika menambah tabel baru, jangan buat
 `PostgreSQL.Database(...)` baru; gunakan `Source = SupabasePostgres`.
 
 Langkah tambahan jika masih gagal:

@@ -44,7 +44,7 @@ const operatorGuide: GuideContent = {
     {
       title: "Buat handover",
       description:
-        "Buka menu Shift Handover. Pilih regu, isi Jam Shift secara manual, lalu lengkapi level tangki, QC, peralatan kritis, safety tools, transfer request, dan aktivitas.",
+        "Buka menu Shift Handover. Pilih Pola Shift (Normal 3 Shift: Pagi, Sore, Malam; Abnormal 2 Shift: Pagi - Sore, Sore - Malam bila ada dinas/cuti), pilih regu, isi Jam Shift secara manual, lalu lengkapi level tangki, QC, safety tools, transfer request, dan aktivitas.",
       icon: ClipboardList,
     },
     {
@@ -86,6 +86,7 @@ const operatorGuide: GuideContent = {
   ],
   tips: [
     "Jam Shift diisi manual dan tidak lagi mengikuti master shift.",
+    "Pola Abnormal (2 Shift) bersifat opsional dan digunakan bila ada personel dinas/cuti.",
     "Hanya tangki aktif yang muncul di form handover.",
     "Jabatan dan nama bagian Mengetahui (Danru/SPV) diisi manual sesuai petugas yang hadir.",
     "Periksa pratinjau sebelum mengirim laporan.",
@@ -118,7 +119,7 @@ const supervisorGuide: GuideContent = {
     {
       title: "Kelola pengguna dan shift",
       description:
-        "Menu Settings > Users/Shifts digunakan untuk mengatur pengguna, role, dan nama shift. Jam shift diisi manual di form handover, bukan di master shift.",
+        "Menu Settings > Users/Shifts digunakan untuk mengatur pengguna, role, nama shift, dan pola shift (Normal/Abnormal). Jam shift diisi manual di form handover, bukan di master shift.",
       icon: Settings,
     },
     {
@@ -130,7 +131,7 @@ const supervisorGuide: GuideContent = {
     {
       title: "Akses Power BI",
       description:
-        "Menu Power BI menyediakan unduhan ShiftHandover.pbix (4 halaman, termasuk Tangki Penerimaan). Buka di Power BI Desktop lalu Refresh untuk data terbaru.",
+        "Menu Power BI menyediakan unduhan ShiftHandover.pbix (6 halaman, termasuk Tangki Penerimaan dan Monitoring Level ATG). Buka di Power BI Desktop lalu Refresh untuk data terbaru.",
       icon: BarChart3,
     },
     {

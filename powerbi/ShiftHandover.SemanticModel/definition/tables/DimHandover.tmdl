@@ -1,0 +1,24 @@
+/// Dimensi handover untuk pencarian form lintas halaman.
+table DimHandover
+	lineageTag: 757f5a24-5a15-4681-8e12-04f4f1a011cc
+
+	column handover_id
+		dataType: string
+		isHidden
+		isKey
+		lineageTag: 0049a603-d4d2-420c-bbeb-7ddf8c512831
+		sourceColumn: handover_id
+
+	column form_number
+		dataType: string
+		lineageTag: d0151d79-1c37-41f4-a53d-63143322a01e
+		sourceColumn: form_number
+
+	partition DimHandover = m
+		mode: directQuery
+		source =
+				let
+				    Source = SupabasePostgres,
+				    Nav = Source{[Schema="reporting",Item="dim_handover"]}[Data]
+				in
+				    Nav
