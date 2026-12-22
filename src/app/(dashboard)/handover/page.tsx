@@ -76,34 +76,6 @@ export default function HandoverFormPage() {
   const [pendingHandover, setPendingHandover] = useState<{ id: string; form_number: string; status: string } | null>(null)
   const submittingRef = useRef(false)
 
-  useEffect(() => {
-    let timeoutId: number
-
-    const scheduleNextDateChange = () => {
-      const now = new Date()
-      const next = new Date(now)
-      next.setHours(24, 1, 0, 0)
-      timeoutId = window.setTimeout(() => {
-        setTanggal(getLocalDateKey())
-        scheduleNextDateChange()
-      }, next.getTime() - now.getTime())
-    }
-
-    const syncDate = () => {
-      if (document.visibilityState === "visible") setTanggal(getLocalDateKey())
-    }
-
-    scheduleNextDateChange()
-    document.addEventListener("visibilitychange", syncDate)
-    window.addEventListener("focus", syncDate)
-
-    return () => {
-      window.clearTimeout(timeoutId)
-      document.removeEventListener("visibilitychange", syncDate)
-      window.removeEventListener("focus", syncDate)
-    }
-  }, [])
-
   const [reguShift, setReguShift] = useState("Sore")
   const [jamShift, setJamShift] = useState("")
 
@@ -389,6 +361,11 @@ export default function HandoverFormPage() {
     if (submittingRef.current) return
     submittingRef.current = true
     if (!user || !user.id || !selectedShift) { submittingRef.current = false; return }
+    if (!tanggal) {
+      submittingRef.current = false
+      toast.error("Tanggal handover wajib diisi.")
+      return
+    }
     if (status === "submitted") {
       const { data: latestData } = await supabase
         .from("handovers")
@@ -405,9 +382,7 @@ export default function HandoverFormPage() {
     setSubmitting(true)
 
     try {
-      const currentTanggal = getLocalDateKey()
-      setTanggal(currentTanggal)
-      const formNumber = generateFormNumber(currentTanggal)
+      const formNumber = generateFormNumber(tanggal)
       const operationalData: OperationalData = {
         reguShift,
         shiftName: reguShift,
@@ -427,7 +402,7 @@ export default function HandoverFormPage() {
         .from("handovers")
         .insert({
           form_number: formNumber,
-          tanggal: currentTanggal,
+          tanggal,
           shift_id: selectedShift,
           operator_id: user.id,
           kondisi_operasional: kondisiOperasional,
@@ -500,11 +475,6 @@ export default function HandoverFormPage() {
     const days = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"]
     const d = new Date(dateStr)
     return days[d.getDay()]
-  }
-
-  const formatDate = (dateStr: string) => {
-    const d = new Date(dateStr)
-    return d.toLocaleDateString("id-ID", { day: "2-digit", month: "2-digit", year: "numeric" })
   }
 
   const handleFormKeyDown = (e: KeyboardEvent<HTMLFormElement>) => {
@@ -610,10 +580,16 @@ export default function HandoverFormPage() {
           <div className="bg-primary/5 p-4 border-b">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="space-y-1">
-                <Label className="text-xs text-muted-foreground">Hari / Tanggal</Label>
-                <div className="text-sm font-medium">
-                  {tanggal ? `${getHariName(tanggal)} / ${formatDate(tanggal)}` : "-"}
-                </div>
+                <Label htmlFor="tanggal">Hari / Tanggal</Label>
+                <Input
+                  id="tanggal"
+                  type="date"
+                  value={tanggal}
+                  onChange={(e) => setTanggal(e.target.value)}
+                />
+                <p className="text-xs text-muted-foreground">
+                  {tanggal ? getHariName(tanggal) : "-"}
+                </p>
               </div>
               <div className="space-y-1">
                 <Label htmlFor="reguShift">Regu Shift</Label>

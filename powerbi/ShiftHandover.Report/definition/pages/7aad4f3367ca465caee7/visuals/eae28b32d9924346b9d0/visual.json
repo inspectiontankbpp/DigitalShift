@@ -1,0 +1,93 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
+  "name": "eae28b32d9924346b9d0",
+  "position": {
+    "x": 24,
+    "y": 212,
+    "z": 300,
+    "width": 620,
+    "height": 224,
+    "tabOrder": 6
+  },
+  "visual": {
+    "visualType": "lineChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "AtgMonitoringFact"
+                    }
+                  },
+                  "Property": "jam_label"
+                }
+              },
+              "queryRef": "AtgMonitoringFact.jam_label",
+              "nativeQueryRef": "Jam",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "AtgMonitoringFact"
+                    }
+                  },
+                  "Property": "Rata-rata Level ATG"
+                }
+              },
+              "queryRef": "AtgMonitoringFact.Rata-rata Level ATG",
+              "nativeQueryRef": "Rata-rata Level ATG"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Rata-rata Level per Jam'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

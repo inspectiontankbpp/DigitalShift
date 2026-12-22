@@ -286,6 +286,11 @@ export default function EditHandoverPage() {
     if (savingRef.current) return
     savingRef.current = true
     if (!user || !user.id) { savingRef.current = false; return }
+    if (!tanggal) {
+      savingRef.current = false
+      toast.error("Tanggal handover wajib diisi.")
+      return
+    }
     if (handoverStatus === "approved") {
       savingRef.current = false
       toast.error("Handover ini sudah disetujui dan tidak dapat diubah. Gunakan tombol Reopen oleh supervisor jika ingin merevisi.")
@@ -332,6 +337,7 @@ export default function EditHandoverPage() {
       const { error: handoverError } = await supabase
         .from("handovers")
         .update({
+          tanggal,
           shift_id: selectedShift || null,
           operational_data: operationalData as unknown as Record<string, unknown>,
           updated_at: new Date().toISOString(),
@@ -551,8 +557,6 @@ export default function EditHandoverPage() {
     const d = new Date(dateStr)
     return days[d.getDay()]
   }
-  const formatDate = (dateStr: string) => new Date(dateStr).toLocaleDateString("id-ID", { day: "2-digit", month: "2-digit", year: "numeric" })
-
   const handleFormKeyDown = (e: KeyboardEvent<HTMLFormElement>) => {
     if (e.key !== "Enter") return
     const target = e.target as HTMLElement
@@ -646,10 +650,16 @@ export default function EditHandoverPage() {
           <div className="bg-primary/5 p-4 border-b">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="space-y-1">
-                <Label className="text-xs text-muted-foreground">Hari / Tanggal</Label>
-                <div className="text-sm font-medium">
-                  {tanggal ? `${getHariName(tanggal)} / ${formatDate(tanggal)}` : "-"}
-                </div>
+                <Label htmlFor="tanggal">Hari / Tanggal</Label>
+                <Input
+                  id="tanggal"
+                  type="date"
+                  value={tanggal}
+                  onChange={(e) => setTanggal(e.target.value)}
+                />
+                <p className="text-xs text-muted-foreground">
+                  {tanggal ? getHariName(tanggal) : "-"}
+                </p>
               </div>
               <div className="space-y-1">
                 <Label>Regu Shift</Label>

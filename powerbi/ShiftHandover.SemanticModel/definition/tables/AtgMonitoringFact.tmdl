@@ -1,0 +1,114 @@
+/// Fakta Monitoring Level ATG per tangki per jam.
+table AtgMonitoringFact
+	lineageTag: c3ae64ca-57a7-4674-af75-c74e6f289d29
+
+	/// Jumlah sel monitoring ATG yang terisi.
+	measure 'Total Baris ATG' = COUNTROWS(AtgMonitoringFact)
+		formatString: #,##0
+		lineageTag: 2bbd2199-a90b-4043-8c3c-dca51f34d666
+
+	/// Jumlah tangki unik pada data ATG.
+	measure 'Total Tangki ATG' = DISTINCTCOUNT(AtgMonitoringFact[no_tangki])
+		formatString: #,##0
+		lineageTag: 8d7bcf46-6832-4df6-8a79-0c5bce65df84
+
+	/// Jumlah form handover yang memiliki data ATG.
+	measure 'Total Form ATG' = DISTINCTCOUNT(AtgMonitoringFact[form_number])
+		formatString: #,##0
+		lineageTag: 5e5a5bbb-1129-4173-9f2b-93764f5188f7
+
+	/// Rata-rata level ATG dari nilai yang numerik.
+	measure 'Rata-rata Level ATG' = AVERAGE(AtgMonitoringFact[level])
+		formatString: #,##0.00
+		lineageTag: f2264c2a-781f-40a0-819d-663b76237fb9
+
+	column handover_id
+		dataType: string
+		isHidden
+		lineageTag: 25e3ff03-3085-4b04-bc2e-a08bc23b68f7
+		sourceColumn: handover_id
+
+	column form_number
+		dataType: string
+		lineageTag: 5d8aeb4a-d416-46af-bd32-d83adc09da67
+		sourceColumn: form_number
+
+	column tanggal_operasional
+		dataType: dateTime
+		lineageTag: 84f57d5d-8e4e-4b40-97ee-6f3b1bebb5e4
+		sourceColumn: tanggal_operasional
+
+	column shift_id
+		dataType: string
+		isHidden
+		lineageTag: 89935a7b-726c-415c-9d48-4a05965449e4
+		sourceColumn: shift_id
+
+	column shift_name
+		dataType: string
+		isHidden
+		lineageTag: 1bb10bb1-bd6d-4a8f-889b-8e795524edc1
+		sourceColumn: shift_name
+
+	column regu_shift
+		dataType: string
+		isHidden
+		lineageTag: f3fdfe95-c255-49e2-9568-d95bdf5d0418
+		sourceColumn: regu_shift
+
+	column operator_id
+		dataType: string
+		isHidden
+		lineageTag: eb3467a9-4f2a-4279-84f3-0ac88478079f
+		sourceColumn: operator_id
+
+	column operator_name
+		dataType: string
+		isHidden
+		lineageTag: d3ff8bde-720c-4cb2-a237-9757b8723b6b
+		sourceColumn: operator_name
+
+	column no_tanki_normalized
+		dataType: string
+		isHidden
+		lineageTag: 85882232-eae1-4b40-b3a2-aa86fe7fc3c3
+		sourceColumn: no_tanki_normalized
+
+	column no_tangki
+		dataType: string
+		lineageTag: 4c9d0901-92a3-4a32-839c-8f73d039e1d3
+		sourceColumn: no_tangki
+
+	column nama_produk
+		dataType: string
+		lineageTag: 18b4c8f2-0f64-46af-8fac-32284646338b
+		sourceColumn: nama_produk
+
+	column jam_label
+		dataType: string
+		lineageTag: 6c2e7e20-8f3c-470e-bcd1-d7ecc3f5dd25
+		sourceColumn: jam_label
+
+	column jam_ke
+		dataType: int64
+		lineageTag: 2e428d59-80c3-407f-845c-909f6075127a
+		sourceColumn: jam_ke
+
+	column level_raw
+		dataType: string
+		lineageTag: 93f9fc82-a1c5-4ffc-9743-99648ba31a76
+		sourceColumn: level_raw
+
+	column level
+		dataType: decimal
+		lineageTag: a3df36de-2db9-4209-9d0b-842e0a8308fd
+		sourceColumn: level
+
+	partition AtgMonitoringFact = m
+		mode: directQuery
+		source =
+				let
+				    Source = SupabasePostgres,
+				    Nav = Source{[Schema="reporting",Item="atg_monitoring_fact"]}[Data]
+				in
+				    Nav

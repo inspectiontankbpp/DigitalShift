@@ -15,7 +15,7 @@ Dokumen ini menjelaskan integrasi Power BI versi gratis dengan data live dari Su
 ### Admin: memperbarui laporan
 
 1. Buka `powerbi/ShiftHandover.pbip` di Power BI Desktop.
-2. Klik **Refresh**, lalu cek keempat halaman.
+2. Klik **Refresh**, lalu cek keenam halaman.
 3. **File > Save As** → `ShiftHandover.pbix`.
 4. Upload ke Supabase Storage bucket private `powerbi` dengan nama `ShiftHandover.pbix`.
 5. Buka menu **Power BI** di aplikasi untuk memastikan file terdeteksi dan bisa diunduh.
@@ -57,6 +57,7 @@ Supabase Postgres
   |     +-- transfer_request_fact
   |     +-- receiving_tank_fact
   |     +-- tank_operation_fact
+  |     +-- atg_monitoring_fact
   +-- role powerbi_reader (SELECT only)
 ```
 
@@ -64,7 +65,7 @@ View di schema `reporting` dimiliki oleh `postgres` dan memakai owner rights. Ar
 
 ## 3. Object Database
 
-Migration: `supabase/migrations/14_powerbi_reporting.sql`, `15_powerbi_dimensions`, `22_receiving_tank_reporting`, `23_decouple_powerbi_dimensions`, dan `25_tank_operation_reporting`.
+Migration: `supabase/migrations/14_powerbi_reporting.sql`, `15_powerbi_dimensions`, `22_receiving_tank_reporting`, `23_decouple_powerbi_dimensions`, `25_tank_operation_reporting`, dan `26_atg_monitoring_reporting`.
 
 Yang dibuat:
 
@@ -75,23 +76,24 @@ Yang dibuat:
   - `idle_in_transaction_session_timeout = 60s`
   - hanya `CONNECT` ke database dan `USAGE` schema `reporting`
   - hanya `SELECT` ke view `reporting`
-- 11 view fakta + 12 view dimensi.
+- 12 view fakta + 12 view dimensi.
 
-Snapshot data 19 November 2026 (jumlah berubah mengikuti data):
+Snapshot data 22 Desember 2026 (jumlah berubah mengikuti data):
 
 | View fakta | Baris |
 |---|---:|
-| `reporting.handover_fact` | 3 |
-| `reporting.activity_fact` | 34 |
-| `reporting.approval_fact` | 3 |
+| `reporting.handover_fact` | 77 |
+| `reporting.activity_fact` | 989 |
+| `reporting.approval_fact` | 83 |
 | `reporting.outstanding_job_fact` | 0 |
-| `reporting.tank_level_fact` | 0 |
-| `reporting.qc_fact` | 0 |
-| `reporting.critical_equipment_fact` | 50 |
-| `reporting.safety_tool_fact` | 18 |
-| `reporting.transfer_request_fact` | 4 |
-| `reporting.receiving_tank_fact` | 0 |
-| `reporting.tank_operation_fact` | 0 |
+| `reporting.tank_level_fact` | 156 |
+| `reporting.qc_fact` | 90 |
+| `reporting.critical_equipment_fact` | 577 |
+| `reporting.safety_tool_fact` | 502 |
+| `reporting.transfer_request_fact` | 100 |
+| `reporting.receiving_tank_fact` | 57 |
+| `reporting.tank_operation_fact` | 976 |
+| `reporting.atg_monitoring_fact` | 3.457 |
 
 | View dimensi | Baris |
 |---|---:|
@@ -182,17 +184,18 @@ Jika project dipindahkan region atau connection string berubah, salin ulang dari
 Folder `powerbi/` sudah berisi proyek PBIP yang dibuat untuk schema `reporting`:
 
 - `ShiftHandover.pbip` — buka file ini di Power BI Desktop.
-- `ShiftHandover.SemanticModel/` — model DirectQuery dengan 12 dimensi, 11 fact, 57 relasi, dan 47 measure.
-- `ShiftHandover.Report/` — laporan PBIR dengan 5 halaman dan 51 visual:
+- `ShiftHandover.SemanticModel/` — model DirectQuery dengan 12 dimensi, 12 fact, 63 relasi, dan 51 measure.
+- `ShiftHandover.Report/` — laporan PBIR dengan 6 halaman dan 61 visual:
   - **Ringkasan Operasional** — KPI, tren handover, status, shift, tabel handover terbaru.
   - **Tangki Penerimaan** — total tangki, estimasi volume penerimaan, sebaran per produk, detail per handover.
   - **Tangki Penimbunan & Penyaluran** — total operasi tangki, status MOV/valve manual, filter form, detail per handover.
+  - **Monitoring Level ATG** — KPI ATG, tren level per jam, rata-rata per tangki, filter form, detail Jam 1-Jam 8.
   - **Approval & Kepatuhan** — approval rate, waktu keputusan, approval per supervisor, riwayat keputusan.
-  - **Aset & Keselamatan** — critical equipment, safety tool, level tank, permintaan transfer.
+  - **Aset & Keselamatan** — critical equipment historis, safety tool, level tank, permintaan transfer.
 
 Saat pertama membuka, Power BI Desktop akan meminta kredensial PostgreSQL. Gunakan kredensial `powerbi_reader` di atas, lalu refresh. Setelah tampilan sesuai, simpan sebagai `.pbix` untuk dibagikan.
 
-Validasi yang sudah dilakukan: schema PBIP/PBIR 59 file tanpa error, serta seluruh referensi field di 51 visual cocok dengan model.
+Validasi yang sudah dilakukan: schema PBIP/PBIR tanpa error, serta seluruh referensi field di 61 visual cocok dengan model.
 
 ## 6. Model Data yang Disarankan
 
@@ -210,6 +213,7 @@ Gunakan view berikut sebagai tabel:
 - `transfer_request_fact` — rencana transfer.
 - `receiving_tank_fact` — rencana penerimaan tangki.
 - `tank_operation_fact` — operasi tangki penimbunan dan penyaluran (MOV/valve manual).
+- `atg_monitoring_fact` — monitoring level ATG per tangki per jam (format long; nilai non-numerik ada di `level_raw`).
 - `activity_fact` — log aktivitas.
 
 ### 6.2 Relasi
@@ -226,6 +230,7 @@ Buat relasi:
 - `handover_fact[handover_id]` 1 → * `transfer_request_fact[handover_id]`
 - `handover_fact[handover_id]` 1 → * `receiving_tank_fact[handover_id]`
 - `handover_fact[handover_id]` 1 → * `tank_operation_fact[handover_id]`
+- `handover_fact[handover_id]` 1 → * `atg_monitoring_fact[handover_id]`
 
 Arah filter: satu arah dari `handover_fact` ke tabel fakta lain.
 
@@ -254,7 +259,7 @@ Relasikan `DimTanggal[Date]` 1 → * `handover_fact[tanggal_operasional]`.
 
 ## 7. Measures DAX
 
-Semua 47 measure sudah tertanam di semantic model `powerbi/ShiftHandover.SemanticModel`. Daftar lengkap ada di `powerbi/measures.dax`; file itu dihasilkan dari model dan tidak perlu copy-paste jika memakai PBIP.
+Semua 51 measure sudah tertanam di semantic model `powerbi/ShiftHandover.SemanticModel`. Daftar lengkap ada di `powerbi/measures.dax`; file itu dihasilkan dari model dan tidak perlu copy-paste jika memakai PBIP.
 
 Contoh measure utama:
 

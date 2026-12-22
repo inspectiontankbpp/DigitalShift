@@ -226,3 +226,27 @@ relationship TankOperationFact_no_tanki_normalized_DimTank
 	fromColumn: TankOperationFact.no_tanki_normalized
 	toColumn: DimTank.no_tanki_key
 
+relationship AtgMonitoringFact_tanggal_operasional_DimDate
+	fromColumn: AtgMonitoringFact.tanggal_operasional
+	toColumn: DimDate.date
+
+relationship AtgMonitoringFact_shift_id_DimShift
+	fromColumn: AtgMonitoringFact.shift_id
+	toColumn: DimShift.shift_id
+
+relationship AtgMonitoringFact_operator_id_DimOperator
+	fromColumn: AtgMonitoringFact.operator_id
+	toColumn: DimOperator.operator_id
+
+relationship AtgMonitoringFact_regu_shift_DimRegu
+	fromColumn: AtgMonitoringFact.regu_shift
+	toColumn: DimRegu.regu_shift
+
+relationship AtgMonitoringFact_nama_produk_DimProduct
+	fromColumn: AtgMonitoringFact.nama_produk
+	toColumn: DimProduct.produk
+
+relationship AtgMonitoringFact_no_tanki_normalized_DimTank
+	fromColumn: AtgMonitoringFact.no_tanki_normalized
+	toColumn: DimTank.no_tanki_key
+

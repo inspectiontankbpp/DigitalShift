@@ -1,0 +1,33 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
+  "name": "2c5caf7932594a979b5b",
+  "position": {
+    "x": 24,
+    "y": 54,
+    "z": 1000,
+    "width": 1000,
+    "height": 24,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Level tangki per jam (Jam 1-Jam 8) dari form handover; nilai non-numerik seperti TC ditampilkan pada tabel"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}
